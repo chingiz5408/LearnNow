@@ -47,11 +47,7 @@
 <div class="dash-wrap">
   <!-- IMTIHON YO'NALISHI O'TKAZGICHI -->
   <nav class="card dash-track-bar" aria-label="Imtihon yo‘nalishi">
-    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#065F46;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span>Yo‘nalish:</span>
-    </div>
-    <div class="dash-track-pills">
+    <div class="dash-track-pills" style="width:100%;justify-content:space-between;">
       {% for t in track_tabs %}
         <a href="?track={{ t.key }}" class="dash-track-pill {% if active_track == t.key %}active{% endif %}">
           {% if t.flag == 'gb' %}
