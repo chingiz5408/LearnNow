@@ -54,6 +54,17 @@
     <div class="dash-track-pills">
       {% for t in track_tabs %}
         <a href="?track={{ t.key }}" class="dash-track-pill {% if active_track == t.key %}active{% endif %}">
+          {% if t.flag == 'gb' %}
+            <svg width="22" height="15" viewBox="0 0 26 18" style="border-radius:3px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.18);"><rect width="26" height="18" rx="3" fill="#012169"/><path d="M0 0L26 18M26 0L0 18" stroke="#FFF" stroke-width="3"/><path d="M0 0L26 18M26 0L0 18" stroke="#C8102E" stroke-width="1.4"/><path d="M13 0V18M0 9H26" stroke="#FFF" stroke-width="5"/><path d="M13 0V18M0 9H26" stroke="#C8102E" stroke-width="3"/></svg>
+          {% elif t.flag == 'de' %}
+            <svg width="22" height="15" viewBox="0 0 26 18" style="border-radius:3px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.18);"><rect width="26" height="6" y="0" fill="#111111"/><rect width="26" height="6" y="6" fill="#DD0000"/><rect width="26" height="6" y="12" fill="#FFCE00"/></svg>
+          {% elif t.flag == 'kr' %}
+            <svg width="22" height="15" viewBox="0 0 26 18" style="border-radius:3px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.18);"><rect width="26" height="18" rx="3" fill="#FFFFFF"/><circle cx="13" cy="9" r="4.5" fill="#CD2E3A"/><path d="M8.5 9a4.5 4.5 0 0 0 9 0a2.25 2.25 0 0 1-4.5 0a2.25 2.25 0 0 0-4.5 0Z" fill="#0047A0"/></svg>
+          {% elif t.flag == 'cn' %}
+            <svg width="22" height="15" viewBox="0 0 26 18" style="border-radius:3px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.18);"><rect width="26" height="18" rx="3" fill="#DE2910"/><polygon points="5.5,2.6 6.3,5.1 8.9,5.1 6.8,6.6 7.6,9.1 5.5,7.6 3.4,9.1 4.2,6.6 2.1,5.1 4.7,5.1" fill="#FFDE00"/></svg>
+          {% elif t.flag == 'ru' %}
+            <svg width="22" height="15" viewBox="0 0 26 18" style="border-radius:3px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.18);"><rect width="26" height="6" y="0" fill="#FFFFFF"/><rect width="26" height="6" y="6" fill="#0039A6"/><rect width="26" height="6" y="12" fill="#D52B1E"/></svg>
+          {% endif %}
           <span>{{ t.code }}</span>
           <span class="dash-track-lang">{{ t.language_label }}</span>
         </a>
@@ -369,7 +380,20 @@
         {% csrf_token %}
         {% for t in track_tabs %}
           <button type="submit" name="target_exam" value="{{ t.key }}" class="track-choice-btn">
-            <span class="track-choice-code">{{ t.code }}</span>
+            <span class="track-choice-code" style="display:inline-flex;align-items:center;gap:6px;">
+              {% if t.flag == 'gb' %}
+                <svg width="20" height="14" viewBox="0 0 26 18" style="border-radius:2px;"><rect width="26" height="18" rx="3" fill="#012169"/><path d="M0 0L26 18M26 0L0 18" stroke="#FFF" stroke-width="3"/><path d="M0 0L26 18M26 0L0 18" stroke="#C8102E" stroke-width="1.4"/><path d="M13 0V18M0 9H26" stroke="#FFF" stroke-width="5"/><path d="M13 0V18M0 9H26" stroke="#C8102E" stroke-width="3"/></svg>
+              {% elif t.flag == 'de' %}
+                <svg width="20" height="14" viewBox="0 0 26 18" style="border-radius:2px;"><rect width="26" height="6" y="0" fill="#111111"/><rect width="26" height="6" y="6" fill="#DD0000"/><rect width="26" height="6" y="12" fill="#FFCE00"/></svg>
+              {% elif t.flag == 'kr' %}
+                <svg width="20" height="14" viewBox="0 0 26 18" style="border-radius:2px;"><rect width="26" height="18" rx="3" fill="#FFFFFF"/><circle cx="13" cy="9" r="4.5" fill="#CD2E3A"/><path d="M8.5 9a4.5 4.5 0 0 0 9 0a2.25 2.25 0 0 1-4.5 0a2.25 2.25 0 0 0-4.5 0Z" fill="#0047A0"/></svg>
+              {% elif t.flag == 'cn' %}
+                <svg width="20" height="14" viewBox="0 0 26 18" style="border-radius:2px;"><rect width="26" height="18" rx="3" fill="#DE2910"/><polygon points="5.5,2.6 6.3,5.1 8.9,5.1 6.8,6.6 7.6,9.1 5.5,7.6 3.4,9.1 4.2,6.6 2.1,5.1 4.7,5.1" fill="#FFDE00"/></svg>
+              {% elif t.flag == 'ru' %}
+                <svg width="20" height="14" viewBox="0 0 26 18" style="border-radius:2px;"><rect width="26" height="6" y="0" fill="#FFFFFF"/><rect width="26" height="6" y="6" fill="#0039A6"/><rect width="26" height="6" y="12" fill="#D52B1E"/></svg>
+              {% endif %}
+              <span>{{ t.code }}</span>
+            </span>
             <span class="track-choice-title">{{ t.title }}</span>
             <span class="track-choice-meta">{{ t.language_label }} • {{ t.scale_label }}</span>
           </button>

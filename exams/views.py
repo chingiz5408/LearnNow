@@ -104,6 +104,7 @@ TRACK_META = [
     {
         'key': 'ielts',
         'code': 'IELTS',
+        'flag': 'gb',
         'title': 'IELTS Academic',
         'language_code': 'english',
         'language_label': 'Ingliz tili',
@@ -112,6 +113,7 @@ TRACK_META = [
     {
         'key': 'cefr',
         'code': 'CEFR',
+        'flag': 'gb',
         'title': 'CEFR Multilevel',
         'language_code': 'english',
         'language_label': 'Ingliz tili',
@@ -120,6 +122,7 @@ TRACK_META = [
     {
         'key': 'goethe',
         'code': 'Goethe',
+        'flag': 'de',
         'title': 'Goethe-Zertifikat',
         'language_code': 'german',
         'language_label': 'Nemis tili',
@@ -128,6 +131,7 @@ TRACK_META = [
     {
         'key': 'topik',
         'code': 'TOPIK',
+        'flag': 'kr',
         'title': 'TOPIK I / II',
         'language_code': 'korean',
         'language_label': 'Koreys tili',
@@ -136,6 +140,7 @@ TRACK_META = [
     {
         'key': 'hsk',
         'code': 'HSK',
+        'flag': 'cn',
         'title': 'HSK',
         'language_code': 'chinese',
         'language_label': 'Xitoy tili',
@@ -144,6 +149,7 @@ TRACK_META = [
     {
         'key': 'torfl',
         'code': 'TRKI',
+        'flag': 'ru',
         'title': 'TRKI / TORFL',
         'language_code': 'russian',
         'language_label': 'Rus tili',
