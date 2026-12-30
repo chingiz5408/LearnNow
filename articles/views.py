@@ -76,6 +76,14 @@ def article_list_view(request):
         for code, flag, label in LANGUAGE_META
     ]
 
+    paid_prices = sorted({p for p in all_active.values_list('coin_price', flat=True) if p and p > 0})
+    if len(paid_prices) == 1:
+        price_label = f'{paid_prices[0]} tanga'
+    elif len(paid_prices) > 1:
+        price_label = f'{paid_prices[0]}–{paid_prices[-1]} tanga'
+    else:
+        price_label = f"{Article._meta.get_field('coin_price').default} tanga"
+
     return render(request, 'articles/list.html', {
         'page_title': "Maqolalar va Ma'ruzalar",
         'articles': articles,
@@ -85,6 +93,7 @@ def article_list_view(request):
         'topic': topic,
         'kind': kind,
         'q': q,
+        'price_label': price_label,
     })
 
 

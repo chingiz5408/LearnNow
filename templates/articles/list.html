@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Maqolalar va Ma'ruzalar{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/articles.css' %}?v=1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/articles.css' %}?v=3">{% endblock %}
 {% block page_scripts %}{% endblock %}
 
 {% block content %}
@@ -10,12 +10,18 @@
   <section class="card" style="padding:22px 26px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#047857;margin-bottom:4px;">
-          📚 Tillar bo‘yicha o‘qish kutubxonasi
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#047857;margin-bottom:4px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Tillar bo‘yicha o‘qish kutubxonasi</span>
         </div>
         <h1 style="margin:0 0 6px;font-size:var(--text-2xl);">Maqolalar va Ma’ruzalar</h1>
         <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
-          Til o‘rganish uchun qiziqarli mavzulardagi maqolalarni o‘qing va <strong>istalgan so‘zni belgilab bir zumda tarjima qiling</strong>. Har bir maqolani ochish — <strong>🪙 10 tanga</strong> (bir marta ochilsa doimiy qoladi).
+          Til o‘rganish uchun qiziqarli mavzulardagi maqolalarni o‘qing va <strong>istalgan so‘zni belgilab bir zumda tarjima qiling</strong>. Har bir maqolani ochish —
+          <strong style="display:inline-flex;align-items:center;gap:4px;color:#065F46;vertical-align:bottom;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 1.8 5 1.8 5 3.8a2.5 2.5 0 0 1-5 0"/><path d="M12 6.5v11"/></svg>
+            <span>{{ price_label }}</span>
+          </strong>
+          (bir marta ochilsa doimiy qoladi).
         </p>
       </div>
       <div style="font-size:13px;font-weight:800;color:#065F46;padding:8px 14px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);">
@@ -29,7 +35,6 @@
     {% for lt in language_tabs %}
       <a href="{% url 'articles:list' %}?lang={{ lt.code }}&topic={{ topic }}&kind={{ kind }}&q={{ q }}"
          class="art-lang-tab {% if lang == lt.code %}active{% endif %}">
-        <span>{{ lt.flag }}</span>
         <span>{{ lt.label }}</span>
         <span class="art-lang-count">{{ lt.count }}</span>
       </a>
@@ -70,9 +75,12 @@
           <div class="art-cover-badges">
             <span class="art-pill-dark">{{ art.get_kind_display }} • {{ art.level_code }}</span>
             {% if art.is_unlocked %}
-              <span class="art-price-badge is-open">✓ Ochilgan</span>
+              <span class="art-price-badge is-open">Ochilgan</span>
             {% else %}
-              <span class="art-price-badge">🪙 {{ art.coin_price }} tanga</span>
+              <span class="art-price-badge" style="display:inline-flex;align-items:center;gap:4px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 1.8 5 1.8 5 3.8a2.5 2.5 0 0 1-5 0"/><path d="M12 6.5v11"/></svg>
+                <span>{{ art.coin_price }} tanga</span>
+              </span>
             {% endif %}
           </div>
         </div>
@@ -83,7 +91,10 @@
             <span>•</span>
             <span>{{ art.get_topic_display }}</span>
             <span>•</span>
-            <span>⏱ {{ art.reading_minutes }} daq</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>{{ art.reading_minutes }} daq</span>
+            </span>
           </div>
           <h2 class="art-title">{{ art.title }}</h2>
           <p class="art-excerpt">{{ art.subtitle|default:art.preview_text|truncatechars:125 }}</p>
@@ -95,7 +106,9 @@
       </a>
     {% empty %}
       <div class="card" style="grid-column:1 / -1;text-align:center;padding:42px;">
-        <div style="font-size:34px;margin-bottom:8px;">📖</div>
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:rgba(16,185,129,0.12);color:#065F46;margin-bottom:10px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
         <strong style="display:block;font-size:16px;margin-bottom:6px;">Bu filtr bo‘yicha maqolalar topilmadi</strong>
         <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);">Boshqa til yoki mavzuni tanlab ko‘ring.</p>
         <a href="{% url 'articles:list' %}" class="btn btn-primary btn-sm">Barcha maqolalarni ko‘rish</a>
