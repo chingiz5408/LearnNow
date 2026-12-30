@@ -66,15 +66,15 @@
           </div>
           <h3 style="margin:0 0 6px;font-size:18px;">To‘liq maqolani o‘qish va interaktiv tarjimadan foydalanish</h3>
           <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);">
-            Ushbu maqolani <strong>{{ article.coin_price }} tanga</strong> evaziga bir marta ochasiz va istalgan vaqtda qayta o‘qishingiz mumkin.<br>
-            Joriy balansingiz: <strong>{{ request.user.coins }} tanga</strong>
+            Ushbu maqolani <strong>🪙 {{ article.coin_price }} tanga</strong> evaziga bir marta ochasiz va istalgan vaqtda qayta o‘qishingiz mumkin.<br>
+            Joriy balansingiz: <strong>🪙 {{ request.user.coins }} tanga</strong>
           </p>
 
           {% if request.user.coins >= article.coin_price %}
             <form method="post" action="{% url 'articles:unlock' article.slug %}" style="margin:0;">
               {% csrf_token %}
               <button type="submit" class="art-cta-orange">
-                {{ article.coin_price }} tanga bilan ochish →
+                🪙 {{ article.coin_price }} tanga bilan ochish →
               </button>
             </form>
           {% else %}
