@@ -1,0 +1,59 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Imtihonlar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/exams.css' %}?v=2">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<section class="bento-section-header" style="margin-bottom:var(--space-4);">
+  <div>
+    <h1 class="bento-page-title">Xalqaro Til Imtihonlari Markazi</h1>
+    <p style="font-size:var(--text-xs);color:var(--text-secondary);margin-top:4px;">
+      IELTS, CEFR, Goethe, TOPIK, HSK va TRKI sinov imtihonlarini mustaqil topshiring va darajangiz o‘sishini kuzatib boring
+    </p>
+  </div>
+</section>
+
+{% if families %}
+  <section class="exam-hub-grid" style="margin-bottom:var(--space-6);">
+    {% for fam in families %}
+      <article class="exam-hub-card theme-{{ fam.theme }}">
+        <span class="exam-brand-watermark" aria-hidden="true">{{ fam.code }}</span>
+        <div style="position:relative;z-index:1;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <span class="exam-flag-pill">
+              {% if fam.flag == 'gb' %}
+                <svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" rx="3" fill="#012169"/><path d="M0 0L26 18M26 0L0 18" stroke="#FFF" stroke-width="3"/><path d="M0 0L26 18M26 0L0 18" stroke="#C8102E" stroke-width="1.4"/><path d="M13 0V18M0 9H26" stroke="#FFF" stroke-width="5"/><path d="M13 0V18M0 9H26" stroke="#C8102E" stroke-width="3"/></svg>
+              {% elif fam.flag == 'de' %}
+                <svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="6" y="0" fill="#111111"/><rect width="26" height="6" y="6" fill="#DD0000"/><rect width="26" height="6" y="12" fill="#FFCE00"/></svg>
+              {% elif fam.flag == 'kr' %}
+                <svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" rx="3" fill="#FFFFFF"/><circle cx="13" cy="9" r="4.5" fill="#CD2E3A"/><path d="M8.5 9a4.5 4.5 0 0 0 9 0a2.25 2.25 0 0 1-4.5 0a2.25 2.25 0 0 0-4.5 0Z" fill="#0047A0"/></svg>
+              {% elif fam.flag == 'cn' %}
+                <svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" rx="3" fill="#DE2910"/><polygon points="5.5,2.6 6.3,5.1 8.9,5.1 6.8,6.6 7.6,9.1 5.5,7.6 3.4,9.1 4.2,6.6 2.1,5.1 4.7,5.1" fill="#FFDE00"/></svg>
+              {% elif fam.flag == 'ru' %}
+                <svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="6" y="0" fill="#FFFFFF"/><rect width="26" height="6" y="6" fill="#0039A6"/><rect width="26" height="6" y="12" fill="#D52B1E"/></svg>
+              {% endif %}
+              <span>{{ fam.code }}</span>
+            </span>
+            <span class="badge badge-lime">{{ fam.badge }}</span>
+          </div>
+          <h2 style="font-size:var(--text-lg);color:#FFFFFF;margin:0 0 8px;line-height:1.25;">{{ fam.title }}</h2>
+          <p style="font-size:var(--text-xs);color:rgba(255,255,255,0.84);line-height:1.55;margin:0 0 20px;">
+            {{ fam.desc }}
+          </p>
+        </div>
+        <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.16);">
+          <span style="font-size:12px;color:rgba(255,255,255,0.85);font-weight:600;white-space:nowrap;">{{ fam.tests_count }} ta test</span>
+          <a href="{% url 'exams:library' fam.key %}" class="btn-lime" style="flex:1;justify-content:center;text-decoration:none;">
+            Batafsil →
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <div class="card">
+    <p style="color:var(--text-muted);margin:0;">Hozircha faol imtihonlar mavjud emas.</p>
+  </div>
+{% endif %}
+{% endblock %}

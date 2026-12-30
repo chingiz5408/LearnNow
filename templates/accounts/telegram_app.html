@@ -1,0 +1,440 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Telegram orqali kirish — LearnNow</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+      background: radial-gradient(circle at 20% 20%, #ecfdf5 0%, #f8fafc 45%, #eff6ff 100%);
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-shell {
+      width: 100%;
+      max-width: 460px;
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-decoration: none;
+      margin-bottom: 18px;
+    }
+    .auth-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+    .auth-brand-name {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .auth-brand-name .accent { color: #FF5733; }
+    .auth-brand-tagline {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .auth-card {
+      padding: 28px 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 24px 54px rgba(15, 23, 42, 0.14),
+        0 0 28px rgba(16, 185, 129, 0.16),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+    }
+    .auth-header { margin-bottom: 18px; }
+    .auth-title {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .auth-subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .auth-errors {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+    }
+    .auth-submit-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 140, 66, 0.85);
+      background: linear-gradient(135deg, #FF7A2F 0%, #F95700 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(249, 87, 0, 0.28);
+    }
+    .tg-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.75);
+      background: linear-gradient(135deg, #29A8EA 0%, #1D86C4 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 24px rgba(29, 134, 196, 0.28);
+    }
+    .tg-status-box {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .tg-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(16, 185, 129, 0.22);
+      border-top-color: #10b981;
+      animation: tgSpin 0.8s linear infinite;
+    }
+    @keyframes tgSpin { to { transform: rotate(360deg); } }
+    .tg-user-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.30);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .auth-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .auth-footer a { color: #047857; font-weight: 700; text-decoration: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-shell">
+    <a href="{% url 'home' %}" class="auth-brand">
+      <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow" onerror="this.style.display='none'">
+      <div>
+        <span class="auth-brand-name"><span class="accent">Learn</span>Now</span>
+        <span class="auth-brand-tagline">Telegram Mini App</span>
+      </div>
+    </a>
+
+    <section class="auth-card">
+      <!-- 1. YUKLANISH HOLATI -->
+      <div id="tg-loading-panel" class="hidden">
+        <div class="tg-status-box">
+          <div class="tg-spinner"></div>
+          <strong style="display:block;font-size:15px;margin-bottom:4px;">Telegram orqali ulanilmoqda...</strong>
+          <span style="font-size:12.5px;color:#64748b;">Hisobingiz tekshirilmoqda va to‘liq ekranda ochilmoqda</span>
+        </div>
+      </div>
+
+      <!-- 2. XATOLIK PANELI -->
+      <div id="tg-error-panel" class="auth-errors hidden"></div>
+
+      <!-- 3. TELEFON RAQAM ULASHISH BOSQICHI -->
+      <div id="tg-phone-panel" class="hidden">
+        <div class="auth-header">
+          <h1 class="auth-title">Telefon raqamingizni tasdiqlang</h1>
+          <p class="auth-subtitle">Hisobingiz xavfsizligi va to‘lovlar uchun telefon raqamingizni ulashing</p>
+        </div>
+
+        <div id="tg-user-summary" class="tg-user-chip"></div>
+
+        <button type="button" id="tg-share-contact-btn" class="tg-btn" style="margin-bottom:14px;">
+          📱 Telegram orqali raqamni ulashish
+        </button>
+
+        <div style="text-align:center;font-size:12px;color:#64748b;margin:10px 0;">yoki qo‘lda kiriting</div>
+
+        <form id="tg-manual-phone-form">
+          <div class="form-group">
+            <label class="form-label" for="tg-phone-input">Telefon raqam</label>
+            <input class="form-input" id="tg-phone-input" type="tel" placeholder="+998 90 123 45 67" required>
+          </div>
+          <button type="submit" class="auth-submit-btn">Tasdiqlash va kirish →</button>
+        </form>
+      </div>
+
+      <!-- 4. ODDIY BRAUZERDA OCHILGANDA (YOKI LOCAL DEMO) -->
+      <div id="tg-browser-panel" class="hidden">
+        <div class="auth-header">
+          <h1 class="auth-title">Telegram Mini App</h1>
+          <p class="auth-subtitle">
+            Ushbu sahifa Telegram bot ichidagi <strong>«Ilovani ochish»</strong> tugmasi orqali to‘liq ekranda ochilishga mo‘ljallangan.
+          </p>
+        </div>
+
+        {% if is_debug %}
+          <div style="padding:12px 14px;border-radius:12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);font-size:12.5px;color:#92400e;margin-bottom:16px;">
+            🛠️ <strong>Local sinov rejimi (DEBUG):</strong> Telegram botni ulamasdan ham quyida sinov ma’lumotlari bilan Telegram kirish oqimini tekshirishingiz mumkin.
+          </div>
+
+          <form id="tg-demo-form">
+            <div class="form-group">
+              <label class="form-label" for="demo-tg-id">Telegram ID</label>
+              <input class="form-input" id="demo-tg-id" type="number" value="777123456" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="demo-tg-name">To‘liq ism</label>
+                <input class="form-input" id="demo-tg-name" type="text" value="Chingiz Nazarov" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="demo-tg-user">Telegram @username</label>
+                <input class="form-input" id="demo-tg-user" type="text" value="chingiz_tg">
+              </div>
+            </div>
+            <button type="submit" class="tg-btn">✈️ Telegram Mini App (Sinov kirish) →</button>
+          </form>
+        {% endif %}
+
+        <div class="auth-footer">
+          Oddiy kirish: <a href="{% url 'accounts:login' %}">Username va parol orqali</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    var CSRF = '{{ csrf_token }}';
+    var AUTH_URL = '{% url "accounts:telegram_auth" %}';
+    var PHONE_URL = '{% url "accounts:telegram_phone" %}';
+
+    function getCookie(name) {
+      var m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[2]) : '';
+    }
+    function currentCsrf() {
+      return CSRF || getCookie('csrftoken');
+    }
+
+    var loadingEl = document.getElementById('tg-loading-panel');
+    var errorEl = document.getElementById('tg-error-panel');
+    var phonePanel = document.getElementById('tg-phone-panel');
+    var browserPanel = document.getElementById('tg-browser-panel');
+    var userSummary = document.getElementById('tg-user-summary');
+    var shareBtn = document.getElementById('tg-share-contact-btn');
+    var manualForm = document.getElementById('tg-manual-phone-form');
+    var phoneInput = document.getElementById('tg-phone-input');
+
+    var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    var redirectUrl = '/';
+
+    function showError(msg) {
+      loadingEl.classList.add('hidden');
+      errorEl.textContent = msg;
+      errorEl.classList.remove('hidden');
+    }
+
+    function showPhoneStep(user) {
+      loadingEl.classList.add('hidden');
+      browserPanel.classList.add('hidden');
+      errorEl.classList.add('hidden');
+      var uname = user.telegram_username ? '@' + user.telegram_username : 'ID: ' + user.telegram_id;
+      userSummary.innerHTML =
+        '<div><strong>' + (user.full_name || 'Foydalanuvchi') + '</strong><div style="font-size:11.5px;color:#64748b;">Telegram: ' + uname + '</div></div>' +
+        '<span style="font-weight:800;color:#047857;">🪙 ' + user.coins + '</span>';
+      if (!tg || typeof tg.requestContact !== 'function') {
+        shareBtn.classList.add('hidden');
+      }
+      phonePanel.classList.remove('hidden');
+    }
+
+    function submitAuth(payload) {
+      errorEl.classList.add('hidden');
+      loadingEl.classList.remove('hidden');
+      browserPanel.classList.add('hidden');
+
+      fetch(AUTH_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': currentCsrf()
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+      .then(function (res) {
+        if (!res.data.ok) {
+          showError(res.data.error || 'Telegram orqali kirishda xatolik.');
+          browserPanel.classList.remove('hidden');
+          return;
+        }
+        // login() dan keyin Django CSRF tokenni yangilaydi -> yangisini olamiz!
+        if (res.data.csrf_token) {
+          CSRF = res.data.csrf_token;
+        }
+        redirectUrl = res.data.redirect_url || '/';
+        if (!res.data.has_phone) {
+          showPhoneStep(res.data.user);
+        } else {
+          window.location.href = redirectUrl;
+        }
+      })
+      .catch(function () {
+        showError('Server bilan aloqa uzildi. Qayta urinib ko‘ring.');
+        browserPanel.classList.remove('hidden');
+      });
+    }
+
+    function savePhone(phone) {
+      errorEl.classList.add('hidden');
+      fetch(PHONE_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': currentCsrf()
+        },
+        body: JSON.stringify({ phone: phone })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.ok) {
+          showError(data.error || 'Telefon raqamni saqlab bo‘lmadi.');
+          return;
+        }
+        window.location.href = data.redirect_url || redirectUrl;
+      })
+      .catch(function () {
+        showError('Telefon raqamni saqlashda xatolik yuz berdi.');
+      });
+    }
+
+    if (tg && tg.initData) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.requestFullscreen === 'function') {
+          tg.requestFullscreen();
+        }
+      } catch (e) {}
+      submitAuth({ initData: tg.initData });
+    } else {
+      browserPanel.classList.remove('hidden');
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        if (!tg || typeof tg.requestContact !== 'function') return;
+        tg.requestContact(function (ok, eventData) {
+          if (!ok) return;
+          var contact = eventData && eventData.responseUnsafe && eventData.responseUnsafe.contact;
+          if (contact && contact.phone_number) {
+            savePhone(contact.phone_number);
+          } else {
+            setTimeout(function () { window.location.href = redirectUrl; }, 1200);
+          }
+        });
+      });
+    }
+
+    if (manualForm) {
+      manualForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        savePhone(phoneInput.value);
+      });
+    }
+
+    var demoForm = document.getElementById('tg-demo-form');
+    if (demoForm) {
+      demoForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitAuth({
+          demo: true,
+          telegram_id: document.getElementById('demo-tg-id').value,
+          full_name: document.getElementById('demo-tg-name').value,
+          username: document.getElementById('demo-tg-user').value
+        });
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

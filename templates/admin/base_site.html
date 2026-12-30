@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | LearnNow Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=3">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="edu-admin-brand">
+  <a href="{% url 'admin:index' %}" class="edu-brand-link">
+    <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow" class="edu-brand-logo">
+    <div>
+      <div class="edu-brand-title"><span class="edu-accent">Learn</span>Now <span class="edu-pill">Admin</span></div>
+      <div class="edu-brand-sub">Xorijiy Tillar • AI Imtihonlar • MCP Boshqaruv</div>
+    </div>
+  </a>
+</div>
+{% endblock %}

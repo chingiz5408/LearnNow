@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/articles.css' %}?v=3">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="art-read-progress" id="art-read-progress"></div>
+
+<div class="art-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <a href="{% url 'articles:list' %}?lang={{ article.language }}" class="btn btn-outline btn-sm">← Maqolalarga qaytish</a>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span class="badge badge-primary">{{ article.get_language_display }}</span>
+      <span class="badge badge-lime">{{ article.level_code }} • {{ article.get_topic_display }}</span>
+      <span style="font-size:12.5px;color:var(--text-secondary);font-weight:600;">⏱ {{ article.reading_minutes }} daqiqa</span>
+    </div>
+  </div>
+
+  <div class="art-reader-layout">
+    <!-- KITOB USLUBIDAGI O'QISH SAHIFASI -->
+    <article class="card art-book-sheet" id="art-book-sheet">
+      <div class="art-book-toolbar">
+        <span style="font-size:12px;font-weight:800;text-transform:uppercase;color:#047857;letter-spacing:0.06em;">
+          {{ article.get_kind_display }} • {{ article.get_topic_display }}
+        </span>
+        <div class="art-book-controls">
+          <button type="button" class="art-mode-btn active" data-book-theme="sepia" title="Issiq kitob qog‘ozi">Qog‘oz</button>
+          <button type="button" class="art-mode-btn" data-book-theme="light" title="Toza oq fon">Oq</button>
+          <button type="button" class="art-mode-btn" data-book-theme="night" title="Tungi o‘qish">Tungi</button>
+          <button type="button" class="art-mode-btn" id="art-font-dec" title="Shriftni kichraytirish">A−</button>
+          <button type="button" class="art-mode-btn" id="art-font-inc" title="Shriftni kattalashtirish">A+</button>
+        </div>
+      </div>
+
+      {% if article.cover_image_url %}
+        <img src="{{ article.cover_image_url }}" alt="{{ article.title }}" class="art-hero-img">
+      {% endif %}
+
+      <h1 class="art-book-title">{{ article.title }}</h1>
+      {% if article.subtitle %}
+        <p class="art-book-sub">{{ article.subtitle }}</p>
+      {% endif %}
+
+      {% if is_unlocked %}
+        <div class="art-prose" id="article-prose-body" data-lang="{{ article.language }}">
+          {% for para in article.paragraphs %}
+            <p data-para-index="{{ forloop.counter0 }}">{{ para }}</p>
+          {% endfor %}
+        </div>
+        {{ highlights_data|json_script:"article-highlights-data" }}
+      {% else %}
+        <!-- 10 TANGA EVAZIGA OCHISH OYNASI -->
+        <div class="art-prose art-paywall-blur">
+          {% for para in article.paragraphs|slice:":2" %}
+            <p>{{ para }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="art-unlock-box">
+          <div style="font-size:32px;margin-bottom:8px;">🔒</div>
+          <h3 style="margin:0 0 6px;font-size:18px;">To‘liq maqolani o‘qish va interaktiv tarjimadan foydalanish</h3>
+          <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);">
+            Ushbu maqolani <strong>🪙 {{ article.coin_price }} tanga</strong> evaziga bir marta ochasiz va istalgan vaqtda qayta o‘qishingiz mumkin.<br>
+            Joriy balansingiz: <strong>🪙 {{ request.user.coins }} tanga</strong>
+          </p>
+
+          {% if request.user.coins >= article.coin_price %}
+            <form method="post" action="{% url 'articles:unlock' article.slug %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="art-cta-orange">
+                🪙 {{ article.coin_price }} tanga bilan ochish →
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'billing:tariffs' %}" class="art-cta-orange">
+              Tanga sotib olish (balans yetarli emas) →
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </article>
+
+    <!-- O'NG PANEL: TARJIMA QILINGAN SO'ZLAR VA TAVSIYALAR -->
+    <aside style="display:flex;flex-direction:column;gap:16px;">
+      {% if is_unlocked %}
+        <div class="card" style="padding:18px;">
+          <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">🖍 Belgilangan joylar</h3>
+          <p style="margin:0 0 12px;font-size:12px;color:var(--text-muted);">Rangli marker bilan ajratilgan iboralaringiz saqlanib qoladi.</p>
+          <div id="hl-sidebar-list">
+            <div id="hl-sidebar-empty" style="font-size:12.5px;color:var(--text-muted);">Hali matn belgilamadingiz.</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">🌐 Tarjima qilingan so‘zlar</h3>
+          <p style="margin:0 0 12px;font-size:12px;color:var(--text-muted);">Matndan belgilagan so‘zlaringiz shu yerda yig‘ilib boradi.</p>
+          <div id="tr-history-list">
+            <div id="tr-history-empty" style="font-size:12.5px;color:var(--text-muted);">Hali so‘z belgilamadingiz.</div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if related %}
+        <div class="card" style="padding:18px;">
+          <h3 style="margin:0 0 10px;font-size:15px;font-weight:800;">Shu tildagi boshqa maqolalar</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for r in related %}
+              <a href="{% url 'articles:detail' r.slug %}" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;">
+                {% if r.cover_image_url %}
+                  <img src="{{ r.cover_image_url }}" alt="{{ r.title }}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;flex-shrink:0;">
+                {% endif %}
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:700;line-height:1.3;">{{ r.title|truncatechars:46 }}</div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">{{ r.level_code }} • ⏱ {{ r.reading_minutes }} daq</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+<!-- FLOATING SELECT-TO-TRANSLATE POPUP -->
+<div class="tr-popup" id="tr-popup" role="dialog" aria-live="polite"></div>
+
+<script>
+(function () {
+  // Kitob o'qish muhiti: Qog'oz / Oq / Tungi rejim + shrift o'lchami + o'qish chizig'i
+  var sheet = document.getElementById('art-book-sheet');
+  var proseEl = document.getElementById('article-prose-body');
+  var progEl = document.getElementById('art-read-progress');
+  var modeBtns = document.querySelectorAll('[data-book-theme]');
+  var decBtn = document.getElementById('art-font-dec');
+  var incBtn = document.getElementById('art-font-inc');
+
+  function applyTheme(t) {
+    if (!sheet) return;
+    sheet.classList.remove('theme-light', 'theme-night');
+    if (t === 'light') sheet.classList.add('theme-light');
+    if (t === 'night') sheet.classList.add('theme-night');
+    modeBtns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-book-theme') === t);
+    });
+    try { localStorage.setItem('edu_book_theme', t); } catch (e) {}
+  }
+
+  var savedTheme = 'sepia';
+  try { savedTheme = localStorage.getItem('edu_book_theme') || 'sepia'; } catch (e) {}
+  applyTheme(savedTheme);
+
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyTheme(b.getAttribute('data-book-theme'));
+    });
+  });
+
+  var fontSize = 18.5;
+  try {
+    var sf = parseFloat(localStorage.getItem('edu_book_font'));
+    if (sf >= 15 && sf <= 24) fontSize = sf;
+  } catch (e) {}
+  function applyFont() {
+    if (proseEl) proseEl.style.fontSize = fontSize + 'px';
+    try { localStorage.setItem('edu_book_font', String(fontSize)); } catch (e) {}
+  }
+  applyFont();
+  if (decBtn) decBtn.addEventListener('click', function () { fontSize = Math.max(15.5, fontSize - 1); applyFont(); });
+  if (incBtn) incBtn.addEventListener('click', function () { fontSize = Math.min(23.5, fontSize + 1); applyFont(); });
+
+  if (progEl) {
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      progEl.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+  }
+})();
+</script>
+
+{% if is_unlocked %}
+<script>
+(function () {
+  var prose = document.getElementById('article-prose-body');
+  var popup = document.getElementById('tr-popup');
+  var historyList = document.getElementById('tr-history-list');
+  var historyEmpty = document.getElementById('tr-history-empty');
+  if (!prose || !popup) return;
+
+  var LANG = prose.getAttribute('data-lang') || 'english';
+  var TRANSLATE_URL = '{% url "articles:translate" %}';
+  var VOCAB_SAVE_URL = '{% url "articles:vocab_save" %}';
+  var ARTICLE_SLUG = '{{ article.slug }}';
+  var HL_CREATE_URL = '{% url "articles:highlight_create" article.slug %}';
+  var HL_UPDATE_TPL = '/articles/highlights/__ID__/update/';
+  var HL_DELETE_TPL = '/articles/highlights/__ID__/delete/';
+  var CSRF = '{{ csrf_token }}';
+  var currentText = '';
+  var currentContext = '';
+  var currentSelRange = null; // { paragraph_index, start_offset, end_offset, selected_text }
+
+  var hlSidebarList = document.getElementById('hl-sidebar-list');
+  var hlDataEl = document.getElementById('article-highlights-data');
+  var highlights = [];
+  try {
+    highlights = hlDataEl ? JSON.parse(hlDataEl.textContent || '[]') : [];
+  } catch (e) { highlights = []; }
+
+  // Har bir abzatsning asl matnini saqlab olamiz (offsetlar buzilmasligi uchun)
+  var paraMap = {};
+  prose.querySelectorAll('p[data-para-index]').forEach(function (p) {
+    var idx = parseInt(p.getAttribute('data-para-index'), 10);
+    p.dataset.origText = p.textContent || '';
+    paraMap[idx] = p;
+  });
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderParagraph(pIdx) {
+    var p = paraMap[pIdx];
+    if (!p) return;
+    var orig = p.dataset.origText || '';
+    var list = highlights
+      .filter(function (h) { return h.paragraph_index === pIdx; })
+      .sort(function (a, b) { return a.start_offset - b.start_offset || a.end_offset - b.end_offset; });
+
+    p.textContent = '';
+    if (!list.length) {
+      p.textContent = orig;
+      return;
+    }
+
+    var cursor = 0;
+    list.forEach(function (h) {
+      var start = Math.max(cursor, Math.min(orig.length, h.start_offset));
+      var end = Math.max(start, Math.min(orig.length, h.end_offset));
+      if (start > cursor) {
+        p.appendChild(document.createTextNode(orig.slice(cursor, start)));
+      }
+      if (end > start) {
+        var mark = document.createElement('mark');
+        mark.className = 'art-hl art-hl-' + (h.color || 'yellow');
+        mark.setAttribute('data-hl-id', h.id);
+        mark.textContent = orig.slice(start, end);
+        p.appendChild(mark);
+        cursor = end;
+      }
+    });
+    if (cursor < orig.length) {
+      p.appendChild(document.createTextNode(orig.slice(cursor)));
+    }
+  }
+
+  function renderHighlightSidebar() {
+    if (!hlSidebarList) return;
+    if (!highlights.length) {
+      hlSidebarList.innerHTML = '<div id="hl-sidebar-empty" style="font-size:12.5px;color:var(--text-muted);">Hali matn belgilamadingiz.</div>';
+      return;
+    }
+    hlSidebarList.innerHTML = '';
+    highlights.forEach(function (h) {
+      var item = document.createElement('div');
+      item.className = 'hl-sidebar-item hl-c-' + (h.color || 'yellow');
+      item.innerHTML =
+        '<div style="flex:1;min-width:0;">«' + escHtml(h.selected_text.slice(0, 120)) + (h.selected_text.length > 120 ? '…' : '') + '»</div>' +
+        '<button type="button" class="hl-sidebar-rm" title="O‘chirish" aria-label="O‘chirish">&times;</button>';
+      item.addEventListener('click', function (e) {
+        if (e.target.classList.contains('hl-sidebar-rm')) return;
+        var markEl = prose.querySelector('mark[data-hl-id="' + h.id + '"]');
+        if (markEl) {
+          markEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+      item.querySelector('.hl-sidebar-rm').addEventListener('click', function (e) {
+        e.stopPropagation();
+        deleteHighlight(h.id);
+      });
+      hlSidebarList.appendChild(item);
+    });
+  }
+
+  function renderAllHighlights() {
+    Object.keys(paraMap).forEach(function (k) {
+      renderParagraph(parseInt(k, 10));
+    });
+    renderHighlightSidebar();
+  }
+
+  renderAllHighlights();
+
+  function hidePopup() {
+    popup.classList.remove('is-open');
+  }
+
+  function positionPopup(rect) {
+    var top = Math.max(12, rect.top - 56);
+    var left = Math.min(window.innerWidth - 340, Math.max(12, rect.left + (rect.width / 2) - 130));
+    popup.style.top = top + 'px';
+    popup.style.left = left + 'px';
+    popup.classList.add('is-open');
+  }
+
+  function addToHistory(word, uz, pos) {
+    if (historyEmpty) historyEmpty.style.display = 'none';
+    var item = document.createElement('div');
+    item.className = 'tr-saved-item';
+    item.innerHTML =
+      '<div style="display:flex;justify-content:space-between;gap:6px;"><strong style="color:#065F46;">' +
+      escHtml(word) + '</strong>' +
+      (pos ? '<span style="font-size:10.5px;color:#64748B;">' + escHtml(pos) + '</span>' : '') +
+      '</div><div style="margin-top:2px;">' + escHtml(uz) + '</div>';
+    historyList.prepend(item);
+  }
+
+  function createHighlight(color) {
+    if (!currentSelRange) return;
+    var payload = {
+      paragraph_index: currentSelRange.paragraph_index,
+      start_offset: currentSelRange.start_offset,
+      end_offset: currentSelRange.end_offset,
+      selected_text: currentSelRange.selected_text,
+      color: color
+    };
+    hidePopup();
+    if (window.getSelection) {
+      try { window.getSelection().removeAllRanges(); } catch (e) {}
+    }
+    fetch(HL_CREATE_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify(payload)
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.ok && d.highlight) {
+        highlights.push(d.highlight);
+        renderParagraph(d.highlight.paragraph_index);
+        renderHighlightSidebar();
+      }
+    });
+  }
+
+  function updateHighlightColor(hlId, color) {
+    var target = highlights.find(function (h) { return h.id === hlId; });
+    if (!target) return;
+    target.color = color;
+    renderParagraph(target.paragraph_index);
+    renderHighlightSidebar();
+    hidePopup();
+    fetch(HL_UPDATE_TPL.replace('__ID__', hlId), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ color: color })
+    });
+  }
+
+  function deleteHighlight(hlId) {
+    var target = highlights.find(function (h) { return h.id === hlId; });
+    if (!target) return;
+    var pIdx = target.paragraph_index;
+    highlights = highlights.filter(function (h) { return h.id !== hlId; });
+    renderParagraph(pIdx);
+    renderHighlightSidebar();
+    hidePopup();
+    fetch(HL_DELETE_TPL.replace('__ID__', hlId), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: '{}'
+    });
+  }
+
+  function doTranslate() {
+    popup.innerHTML = '<div style="font-weight:700;color:#6EE7B7;">⏳ Tarjima qilinmoqda...</div>';
+    fetch(TRANSLATE_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF
+      },
+      body: JSON.stringify({
+        text: currentText,
+        language: LANG,
+        context: currentContext
+      })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) {
+        popup.innerHTML = '<div style="color:#FCA5A5;font-weight:700;">' + escHtml(d.error || 'Tarjima qilib bo‘lmadi.') + '</div>';
+        return;
+      }
+      popup.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<strong style="color:#6EE7B7;font-size:14px;">' + escHtml(d.word) + '</strong>' +
+            (d.part_of_speech ? '<span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(16,185,129,0.22);color:#A7F3D0;">' + escHtml(d.part_of_speech) + '</span>' : '') +
+          '</div>' +
+          '<button type="button" id="tr-close-btn" aria-label="Yopish" style="border:none;background:transparent;color:#94A3B8;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;">&times;</button>' +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:800;color:#FFFFFF;margin-bottom:4px;">' + escHtml(d.translation_uz) + '</div>' +
+        (d.other_meanings ? '<div style="font-size:12px;color:#CBD5E1;line-height:1.45;">Boshqa ma’nolari: ' + escHtml(d.other_meanings) + '</div>' : '') +
+        (d.explanation ? '<div style="font-size:11.5px;color:#94A3B8;line-height:1.4;margin-top:3px;">' + escHtml(d.explanation) + '</div>' : '') +
+        '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.22);display:flex;justify-content:flex-end;">' +
+          '<button type="button" id="tr-save-vocab-btn" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(52,211,153,0.55);background:rgba(16,185,129,0.20);color:#A7F3D0;font-size:11.5px;font-weight:800;cursor:pointer;">+ Lug‘atimga saqlash</button>' +
+        '</div>';
+      var closeBtn = document.getElementById('tr-close-btn');
+      if (closeBtn) closeBtn.addEventListener('click', hidePopup);
+      var saveVocabBtn = document.getElementById('tr-save-vocab-btn');
+      if (saveVocabBtn) {
+        saveVocabBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          saveVocabBtn.disabled = true;
+          saveVocabBtn.textContent = 'Saqlanmoqda...';
+          fetch(VOCAB_SAVE_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({
+              word: d.word,
+              source_lang: LANG,
+              translation_uz: d.translation_uz,
+              other_meanings: d.other_meanings || '',
+              part_of_speech: d.part_of_speech || '',
+              context_sentence: currentContext || '',
+              article_slug: ARTICLE_SLUG
+            })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.ok) {
+              saveVocabBtn.textContent = '✓ Lug‘atga saqlandi';
+              saveVocabBtn.style.background = '#059669';
+              saveVocabBtn.style.color = '#FFFFFF';
+            } else {
+              saveVocabBtn.disabled = false;
+              saveVocabBtn.textContent = '+ Lug‘atimga saqlash';
+            }
+          });
+        });
+      }
+      addToHistory(d.word, d.translation_uz, d.part_of_speech);
+    })
+    .catch(function () {
+      popup.innerHTML = '<div style="color:#FCA5A5;">Tarmoq xatosi. Qayta urinib ko‘ring.</div>';
+    });
+  }
+
+  function findParentPara(node) {
+    var el = node && node.nodeType === 3 ? node.parentElement : node;
+    while (el && el !== prose) {
+      if (el.tagName === 'P' && el.hasAttribute('data-para-index')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function getOffsetInPara(p, container, offset) {
+    var r = document.createRange();
+    r.selectNodeContents(p);
+    r.setEnd(container, offset);
+    return r.toString().length;
+  }
+
+  function handleSelection() {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return;
+    var text = sel.toString().trim();
+    if (!text || text.length > 480) return;
+
+    var anchorNode = sel.anchorNode;
+    if (!anchorNode || !prose.contains(anchorNode)) return;
+
+    var range = sel.getRangeAt(0);
+    var rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+    var startP = findParentPara(range.startContainer);
+    var endP = findParentPara(range.endContainer);
+
+    currentText = text.slice(0, 160);
+    currentContext = startP ? (startP.textContent || '').slice(0, 260) : '';
+    currentSelRange = null;
+
+    if (startP && endP && startP === endP) {
+      var pIdx = parseInt(startP.getAttribute('data-para-index'), 10);
+      var sOff = getOffsetInPara(startP, range.startContainer, range.startOffset);
+      var eOff = getOffsetInPara(startP, range.endContainer, range.endOffset);
+      if (eOff > sOff) {
+        currentSelRange = {
+          paragraph_index: pIdx,
+          start_offset: sOff,
+          end_offset: eOff,
+          selected_text: text
+        };
+      }
+    }
+
+    var canTranslate = text.length <= 160;
+    var barHtml = '<div class="tr-popup-bar">';
+    if (canTranslate) {
+      barHtml += '<button type="button" class="tr-trigger-btn" id="tr-go-btn">🌐 Tarjima</button>';
+    }
+    if (currentSelRange) {
+      if (canTranslate) barHtml += '<span class="hl-divider"></span>';
+      barHtml +=
+        '<div class="hl-dots" title="Rangli marker">' +
+          '<button type="button" class="hl-dot hl-dot-yellow" data-hl-color="yellow" title="Sariq marker"></button>' +
+          '<button type="button" class="hl-dot hl-dot-green" data-hl-color="green" title="Yashil marker"></button>' +
+          '<button type="button" class="hl-dot hl-dot-pink" data-hl-color="pink" title="Pushti marker"></button>' +
+          '<button type="button" class="hl-dot hl-dot-blue" data-hl-color="blue" title="Moviy marker"></button>' +
+        '</div>';
+    }
+    barHtml += '</div>';
+
+    popup.innerHTML = barHtml;
+    positionPopup(rect);
+
+    var goBtn = document.getElementById('tr-go-btn');
+    if (goBtn) {
+      goBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        doTranslate();
+      });
+    }
+    popup.querySelectorAll('[data-hl-color]').forEach(function (dot) {
+      dot.addEventListener('click', function (e) {
+        e.stopPropagation();
+        createHighlight(dot.getAttribute('data-hl-color'));
+      });
+    });
+  }
+
+  // Mavjud rangli markerga bosganda: rangini o'zgartirish, tarjima qilish yoki o'chirish
+  prose.addEventListener('click', function (e) {
+    var mark = e.target.closest('mark.art-hl');
+    if (!mark) return;
+    var sel = window.getSelection();
+    if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+
+    var hlId = mark.getAttribute('data-hl-id');
+    var hl = highlights.find(function (h) { return h.id === hlId; });
+    if (!hl) return;
+
+    currentText = hl.selected_text.slice(0, 160);
+    var p = paraMap[hl.paragraph_index];
+    currentContext = p ? (p.textContent || '').slice(0, 260) : '';
+
+    var rect = mark.getBoundingClientRect();
+    popup.innerHTML =
+      '<div class="tr-popup-bar">' +
+        '<div class="hl-dots">' +
+          '<button type="button" class="hl-dot hl-dot-yellow" data-edit-color="yellow" title="Sariq"></button>' +
+          '<button type="button" class="hl-dot hl-dot-green" data-edit-color="green" title="Yashil"></button>' +
+          '<button type="button" class="hl-dot hl-dot-pink" data-edit-color="pink" title="Pushti"></button>' +
+          '<button type="button" class="hl-dot hl-dot-blue" data-edit-color="blue" title="Moviy"></button>' +
+        '</div>' +
+        '<span class="hl-divider"></span>' +
+        (hl.selected_text.length <= 160 ? '<button type="button" class="tr-trigger-btn" id="tr-go-btn" style="padding:5px 10px;">🌐</button>' : '') +
+        '<button type="button" class="hl-del-btn" id="hl-del-btn">🗑 O‘chirish</button>' +
+      '</div>';
+    positionPopup(rect);
+
+    popup.querySelectorAll('[data-edit-color]').forEach(function (dot) {
+      dot.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        updateHighlightColor(hlId, dot.getAttribute('data-edit-color'));
+      });
+    });
+    var delBtn = document.getElementById('hl-del-btn');
+    if (delBtn) {
+      delBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        deleteHighlight(hlId);
+      });
+    }
+    var goBtn = document.getElementById('tr-go-btn');
+    if (goBtn) {
+      goBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        doTranslate();
+      });
+    }
+  });
+
+  prose.addEventListener('mouseup', function () { setTimeout(handleSelection, 10); });
+  prose.addEventListener('touchend', function () { setTimeout(handleSelection, 40); });
+
+  document.addEventListener('mousedown', function (e) {
+    if (!popup.contains(e.target) && !e.target.closest('mark.art-hl')) {
+      hidePopup();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') hidePopup();
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

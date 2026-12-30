@@ -1,0 +1,91 @@
+<div class="dash-wrap">
+  <!-- SALOMLASHUV BANNERI -->
+  <section class="dash-hero">
+    <div class="dash-hero-text">
+      <span class="dash-hero-kicker" id="dash-greeting">Salom</span>
+      <h1>Salom, <span id="dash-first-name">Do‘st</span>!</h1>
+      <p id="dash-hero-sub">Hali birorta test topshirmagansiz. Birinchi sinov imtihonini boshlab, darajangizni aniqlang.</p>
+      <div class="dash-hero-actions">
+        <button type="button" class="btn-lime" id="dash-go-exams">Imtihon boshlash →</button>
+        <button type="button" class="btn-white-glass" id="dash-go-results">Natijalarim</button>
+      </div>
+    </div>
+    <div class="dash-hero-level">
+      <span class="dash-hero-level-label">Joriy daraja</span>
+      <strong id="dash-level">Aniqlanmagan</strong>
+    </div>
+  </section>
+
+  <!-- KPI KARTALAR -->
+  <section class="grid-4 dash-kpis">
+    <article class="card stat-card dash-kpi">
+      <div>
+        <div class="stat-label">Topshirilgan testlar</div>
+        <div class="stat-value" id="dash-kpi-total">0</div>
+        <div class="stat-trend neutral" id="dash-kpi-total-note">Bu hafta: 0 ta</div>
+      </div>
+      <div class="stat-icon dash-kpi-icon tone-blue" id="dash-icon-total"></div>
+    </article>
+    <article class="card stat-card dash-kpi">
+      <div>
+        <div class="stat-label">O‘rtacha natija</div>
+        <div class="stat-value" id="dash-kpi-avg">—</div>
+        <div class="stat-trend neutral">Barcha urinishlar bo‘yicha</div>
+      </div>
+      <div class="stat-icon dash-kpi-icon tone-coral" id="dash-icon-avg"></div>
+    </article>
+    <article class="card stat-card dash-kpi">
+      <div>
+        <div class="stat-label">Eng yaxshi natija</div>
+        <div class="stat-value" id="dash-kpi-best">—</div>
+        <div class="stat-trend neutral">Shaxsiy rekord</div>
+      </div>
+      <div class="stat-icon dash-kpi-icon tone-green" id="dash-icon-best"></div>
+    </article>
+    <article class="card stat-card dash-kpi">
+      <div>
+        <div class="stat-label">Faol kunlar</div>
+        <div class="stat-value" id="dash-kpi-days">0 / 7</div>
+        <div class="stat-trend neutral">So‘nggi 7 kun ichida</div>
+      </div>
+      <div class="stat-icon dash-kpi-icon tone-gold" id="dash-icon-days"></div>
+    </article>
+  </section>
+
+  <section class="grid-main-aside dash-main">
+    <!-- HAFTALIK FAOLLIK -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Haftalik faollik</h3>
+          <p class="card-subtitle">So‘nggi 7 kunda topshirilgan testlar soni</p>
+        </div>
+        <span class="badge badge-dark" id="dash-week-total">0 ta</span>
+      </div>
+      <div class="dash-bars" id="dash-bars" role="img" aria-label="Haftalik faollik diagrammasi"></div>
+    </article>
+
+    <!-- KO'NIKMALAR -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Ko‘nikmalar bo‘yicha</h3>
+          <p class="card-subtitle">O‘rtacha natija foizi</p>
+        </div>
+      </div>
+      <div class="dash-skills" id="dash-skills"></div>
+    </article>
+  </section>
+
+  <!-- SO'NGGI NATIJALAR -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">So‘nggi natijalar</h3>
+        <p class="card-subtitle">Oxirgi topshirilgan 5 ta test</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="dash-all-results" style="display:none;">Hammasi →</button>
+    </div>
+    <div id="dash-recent"></div>
+  </section>
+</div>

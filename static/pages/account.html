@@ -1,0 +1,116 @@
+<div class="acc-wrap">
+  <!-- PROFIL SARLAVHASI -->
+  <section class="card acc-profile">
+    <div class="avatar acc-avatar" id="acc-avatar">?</div>
+    <div class="acc-profile-info">
+      <h1 class="bento-page-title" style="margin:0;" id="acc-display-name">Foydalanuvchi</h1>
+      <div class="acc-profile-meta">
+        <span id="acc-display-handle">@user</span>
+        <span class="badge badge-primary" id="acc-display-role">O‘quvchi</span>
+        <span class="badge badge-lime" id="acc-display-level" style="display:none;"></span>
+      </div>
+    </div>
+    <div class="acc-profile-stats">
+      <div><strong id="acc-stat-tests">0</strong><span>Test</span></div>
+      <div><strong id="acc-stat-joined">—</strong><span>A’zo bo‘lgan sana</span></div>
+    </div>
+  </section>
+
+  <section class="grid-2 acc-grid">
+    <!-- SHAXSIY MA'LUMOTLAR -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Shaxsiy ma’lumotlar</h3>
+          <p class="card-subtitle">Ism, foydalanuvchi nomi va elektron pochta</p>
+        </div>
+      </div>
+      <form id="acc-profile-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="acc-name">To‘liq ism-familiya</label>
+          <input class="form-input" id="acc-name" type="text" value="" required autocomplete="name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="acc-handle">Foydalanuvchi nomi</label>
+            <input class="form-input" id="acc-handle" type="text" value="" placeholder="@ism_familiya" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="acc-email">Elektron pochta</label>
+            <input class="form-input" id="acc-email" type="email" value="" autocomplete="email">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Saqlash</button>
+      </form>
+    </article>
+
+    <!-- PAROL -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Parolni o‘zgartirish</h3>
+          <p class="card-subtitle">Kamida 3 ta belgidan iborat yangi parol kiriting</p>
+        </div>
+      </div>
+      <form id="acc-password-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="acc-pass-old">Joriy parol</label>
+          <input class="form-input" id="acc-pass-old" type="password" autocomplete="current-password">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="acc-pass-new">Yangi parol</label>
+            <input class="form-input" id="acc-pass-new" type="password" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="acc-pass-rep">Takrorlang</label>
+            <input class="form-input" id="acc-pass-rep" type="password" autocomplete="new-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Parolni yangilash</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="grid-2 acc-grid">
+    <!-- KO'RINISH -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Ko‘rinish</h3>
+          <p class="card-subtitle">Platforma rejimini tanlang</p>
+        </div>
+      </div>
+      <div class="filter-pills">
+        <button type="button" class="filter-pill" id="acc-theme-light" data-acc-theme="light">Yorug‘</button>
+        <button type="button" class="filter-pill" id="acc-theme-dark" data-acc-theme="dark">Qorong‘i</button>
+      </div>
+    </article>
+
+    <!-- BILDIRISHNOMALAR -->
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Bildirishnomalar</h3>
+          <p class="card-subtitle" id="acc-notif-sub">Barcha xabarlar o‘qilgan</p>
+        </div>
+        <span class="badge badge-accent" id="acc-notif-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="acc-mark-read">Barchasini o‘qilgan deb belgilash</button>
+    </article>
+  </section>
+
+  <!-- HISOB AMALLARI -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Hisob amallari</h3>
+        <p class="card-subtitle">Boshqa hisobga o‘tish va ma’lumotlarni boshqarish</p>
+      </div>
+    </div>
+    <div class="acc-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="acc-switch">Boshqa hisobga kirish</button>
+      <button type="button" class="btn btn-outline btn-sm acc-danger" id="acc-clear">Barcha natijalarni o‘chirish</button>
+    </div>
+  </section>
+</div>

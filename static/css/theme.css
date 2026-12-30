@@ -1,0 +1,199 @@
+/* ==========================================================================
+   EduSphere — MARKAZIY DIZAYN TIZIMI (THEME.CSS)
+   ==========================================================================
+   Barcha ranglar, shriftlar, bento kartochka ranglari, o'lchamlar, radiuslar
+   va Yorug'/Qorong'i (Light/Dark) mavzular shu bitta faylda jamlangan.
+   Istalgan qiymatni shu yerdan o'zgartirsangiz, butun platforma yangilanadi.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. 60 / 30 / 10 RANG TIZIMI (EduSphere Unified Palette)
+        - 60% Dominant:  Neytral oq/kulrang sirtlar (#F8FAFC / #FFFFFF)
+        - 30% Secondary: Chuqur Zumrad Yashil (#065F46 / #10B981)
+        - 10% Accent:    Sabzi-to'q sariq CTA (#F95700 / #FF7A2F)
+     ------------------------------------------------------------------------ */
+  --brand-primary: #065F46;          /* 30% Secondary — Zumrad Yashil */
+  --brand-primary-hover: #047857;
+  --brand-primary-light: #10B981;
+  --brand-primary-soft: rgba(16, 185, 129, 0.12);
+
+  --brand-accent: #F95700;           /* 10% Accent — Sabzi-to'q sariq (Asosiy CTA) */
+  --brand-accent-hover: #EA580C;
+  --brand-accent-soft: rgba(249, 87, 0, 0.12);
+
+  --brand-lime: #10B981;             /* Zumrad yorqin urg'u (badge & yutuqlar) */
+  --brand-lime-hover: #059669;
+  --brand-lime-text: #FFFFFF;
+
+  --brand-dark: #0F172A;             /* Chuqur Slate (sarlavhalar, dark sirtlar) */
+  --brand-dark-hover: #1E293B;
+
+  --brand-interactive: #065F46;
+  --brand-interactive-soft: rgba(16, 185, 129, 0.12);
+
+  /* Bento kurs kartalari ranglari */
+  --card-blue-bg: #065F46;
+  --card-blue-track: rgba(255, 255, 255, 0.28);
+  --card-coral-bg: #F95700;
+  --card-coral-track: rgba(255, 255, 255, 0.30);
+  --card-dark-bg: #0F172A;
+  --card-dark-track: rgba(255, 255, 255, 0.22);
+
+  --brand-gradient: linear-gradient(135deg, #065F46 0%, #047857 100%);
+  --brand-gold-gradient: linear-gradient(135deg, #FF7A2F 0%, #F95700 100%);
+
+  /* ------------------------------------------------------------------------
+     2. HOLAT (SEMANTIK) RANGLARI
+     ------------------------------------------------------------------------ */
+  --color-success: #10B981;
+  --color-success-soft: rgba(16, 185, 129, 0.12);
+
+  --color-warning: #F59E0B;
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+
+  --color-danger: #EF4444;
+  --color-danger-soft: rgba(239, 68, 68, 0.12);
+
+  --color-info: #2456F5;
+  --color-info-soft: rgba(36, 86, 245, 0.10);
+
+  --color-purple: #7C3AED;
+  --color-purple-soft: rgba(124, 58, 237, 0.12);
+
+  /* ------------------------------------------------------------------------
+     3. YORUG' REJIM (LIGHT MODE) — TOZA OQ VA YUMSHOQ KULRANG YUZALAR
+     ------------------------------------------------------------------------ */
+  --bg-body: #FFFFFF;                /* Asosiy toza oq ish maydoni */
+  --bg-surface: #FFFFFF;             /* Kartochka va modallar foni */
+  --bg-surface-alt: #F4F4F6;         /* "Keyingi darslarim", input va ikkilamchi yuza */
+  --bg-surface-hover: #ECEEF2;       /* Hover holatidagi yuza */
+  --bg-sidebar: #F5F5F7;             /* Chap menyu yumshoq kulrang foni */
+  --bg-sidebar-hover: #EAEAEF;
+  --bg-sidebar-active: #FF5733;      /* Faol menyu tugmasi (Marjon-Olovrang) */
+  --bg-overlay: rgba(20, 20, 20, 0.52);
+
+  --text-primary: #141414;           /* Asosiy qora matn */
+  --text-secondary: #6E7175;         /* Ikkilamchi kulrang matn */
+  --text-muted: #989BA0;             /* Xira yordamchi matn */
+  --text-on-primary: #FFFFFF;
+  --text-on-accent: #FFFFFF;
+  --text-sidebar: #4B4E54;
+  --text-sidebar-active: #FFFFFF;
+
+  --border-color: #E6E7EC;           /* Yumshoq ajratuvchi chiziq */
+  --border-strong: #D4D6DE;
+  --border-sidebar: #EAEAEF;
+
+  /* ------------------------------------------------------------------------
+     4. SHRIFTLAR (TYPOGRAPHY)
+     ------------------------------------------------------------------------ */
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-md: 1rem;         /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.625rem;    /* 26px */
+  --text-3xl: 2rem;        /* 32px */
+
+  --leading-tight: 1.22;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* ------------------------------------------------------------------------
+     5. MASOFALAR (SPACING) VA MAKET O'LCHAMLARI
+     ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+
+  --sidebar-width: 264px;
+  --sidebar-collapsed-width: 78px;
+  --topbar-height: 58px;
+  --container-max: 1400px;
+
+  /* ------------------------------------------------------------------------
+     6. BURCHAK RADIUSLARI (YUMSHOQ ZAMONAVIY BENTO USLUBI)
+     ------------------------------------------------------------------------ */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     7. SOYALAR (YENGIL VA TOZA FLAT ESTETIKA)
+     ------------------------------------------------------------------------ */
+  --shadow-xs: 0 1px 2px rgba(20, 20, 20, 0.04);
+  --shadow-sm: 0 4px 12px rgba(20, 20, 20, 0.06);
+  --shadow-md: 0 10px 26px rgba(20, 20, 20, 0.08);
+  --shadow-lg: 0 20px 44px rgba(20, 20, 20, 0.14);
+  --shadow-glow-accent: 0 8px 20px rgba(255, 87, 51, 0.28);
+
+  /* ------------------------------------------------------------------------
+     8. ANIMATSIYALAR VA Z-INDEX QATLAMLARI
+     ------------------------------------------------------------------------ */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 360ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --z-sidebar: 40;
+  --z-topbar: 30;
+  --z-dropdown: 50;
+  --z-modal: 100;
+  --z-toast: 150;
+}
+
+/* ==========================================================================
+   QORONG'I REJIM (DARK MODE) — [data-theme="dark"]
+   ========================================================================== */
+[data-theme="dark"] {
+  --brand-primary: #3B6BF8;
+  --brand-primary-hover: #5782FA;
+  --brand-primary-soft: rgba(59, 107, 248, 0.18);
+
+  --brand-accent: #FF6240;
+  --brand-accent-hover: #FF7A5C;
+  --brand-accent-soft: rgba(255, 98, 64, 0.18);
+
+  --card-blue-bg: #2456F5;
+  --card-coral-bg: #F24F2B;
+  --card-dark-bg: #1F222A;
+
+  --bg-body: #0E1015;
+  --bg-surface: #161922;
+  --bg-surface-alt: #1C202B;
+  --bg-surface-hover: #252A38;
+  --bg-sidebar: #13161E;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --bg-sidebar-active: #FF5733;
+  --bg-overlay: rgba(0, 0, 0, 0.72);
+
+  --text-primary: #F5F6FA;
+  --text-secondary: #A0A5B1;
+  --text-muted: #6C7280;
+  --text-sidebar: #A0A5B1;
+  --text-sidebar-active: #FFFFFF;
+
+  --border-color: #252A38;
+  --border-strong: #32384A;
+  --border-sidebar: #202430;
+
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.65);
+}

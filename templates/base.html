@@ -1,0 +1,52 @@
+﻿{% load static ui_tags %}
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LearnNow{% endblock %} — LearnNow</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
+
+  <!-- 1. Markaziy Dizayn Tizimi -->
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=64">
+  <!-- 2. Asosiy maket va umumiy UI komponentlar (modulli) -->
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=5">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    {% app_sidebar %}
+
+    <!-- ASOSIY KONTENT QISMI -->
+    <div class="main-wrapper">
+      {% app_topbar title=page_title|default:"Dashboard" %}
+
+      <!-- SAHIFA KONTENTI -->
+      <main class="main-content" id="main-content">
+        {% if messages %}
+          <div class="messages-stack" style="margin-bottom:16px;display:flex;flex-direction:column;gap:8px;">
+            {% for message in messages %}
+              <div class="card" style="padding:12px 16px;border-left:4px solid {% if 'error' in message.tags %}#ef4444{% elif 'warning' in message.tags %}#f59e0b{% else %}var(--brand-primary, #10b981){% endif %};">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+
+      {% app_footer %}
+    </div>
+
+    {% app_bottom_nav %}
+  </div>
+
+  {% app_modals %}
+  {% app_tariff_modal %}
+
+  <!-- Faqat shell uchun kerakli JS (SPA router/modules endi ishlatilmaydi) -->
+  <script src="{% static 'js/shell.js' %}?v=1"></script>
+  {% block page_scripts %}{% endblock %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

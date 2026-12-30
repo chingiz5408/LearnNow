@@ -1,0 +1,75 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<section class="ap-card">
+  <div class="ap-toolbar">
+    <div>
+      <h3 style="margin:0;font-size:16px;font-weight:800;">Avtomatik sifat tekshiruvi (QA Validator)</h3>
+      <p style="margin:3px 0 0;font-size:12.5px;color:#64748B;">
+        Har bir imtihonning bo‘limlari, matn/audiolari va to‘g‘ri javoblari avtomatik tekshiriladi.
+      </p>
+    </div>
+    <div class="ap-pills">
+      <a href="{% url 'admin_panel:qa' %}" class="ap-pill {% if not only_issues %}active{% endif %}">Barchasi ({{ ready_cnt|add:issues_cnt }})</a>
+      <a href="{% url 'admin_panel:qa' %}?only=issues" class="ap-pill {% if only_issues %}active{% endif %}">⚠️ Muammolilar ({{ issues_cnt }})</a>
+    </div>
+  </div>
+
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>Imtihon</th>
+          <th>Tuzilma</th>
+          <th>QA Holati</th>
+          <th>Kamchilik / Ogohlantirishlar</th>
+          <th style="text-align:right;">Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>
+              <strong>{{ r.exam.title }}</strong>
+              <div style="font-size:11.5px;color:#64748B;">
+                <code>{{ r.exam.slug }}</code> • {% if r.exam.is_active %}<span style="color:#059669;font-weight:600;">Faol</span>{% else %}Qoralama{% endif %}
+              </div>
+            </td>
+            <td style="white-space:nowrap;">{{ r.sections_count }} bo‘lim • <strong>{{ r.questions_count }} savol</strong></td>
+            <td>
+              {% if r.is_ready and not r.warnings %}
+                <span class="ap-badge green">✓ Tayyor</span>
+              {% elif r.is_ready %}
+                <span class="ap-badge amber">⚠ Ogohlantirish ({{ r.warnings|length }})</span>
+              {% else %}
+                <span class="ap-badge red">✕ Xato ({{ r.issues|length }})</span>
+              {% endif %}
+            </td>
+            <td style="font-size:12px;">
+              {% for err in r.issues|slice:":3" %}
+                <div style="color:#DC2626;">• {{ err }}</div>
+              {% endfor %}
+              {% for w in r.warnings|slice:":2" %}
+                <div style="color:#B45309;">• {{ w }}</div>
+              {% endfor %}
+              {% if not r.issues and not r.warnings %}
+                <span style="color:#64748B;">Barcha tekshiruvlardan o‘tdi</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;justify-content:flex-end;">
+                <form method="post" action="{% url 'admin_panel:exam_try' r.exam.slug %}" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="ap-btn ap-btn-emerald ap-btn-sm">▶ Sinash</button>
+                </form>
+                <a href="{% url 'admin_panel:exam_builder' r.exam.slug %}" class="ap-btn ap-btn-outline ap-btn-sm">Tuzatish</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:#059669;padding:24px;font-weight:600;">✅ Hech qanday muammoli test topilmadi!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

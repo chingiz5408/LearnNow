@@ -1,0 +1,80 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<section class="ap-card">
+  <div class="ap-toolbar">
+    <div class="ap-pills">
+      <a href="{% url 'admin_panel:users' %}?source=all&q={{ q }}" class="ap-pill {% if source == 'all' %}active{% endif %}">Barchasi ({{ total_found }})</a>
+      <a href="{% url 'admin_panel:users' %}?source=telegram&q={{ q }}" class="ap-pill {% if source == 'telegram' %}active{% endif %}">✈️ Telegram</a>
+      <a href="{% url 'admin_panel:users' %}?source=google&q={{ q }}" class="ap-pill {% if source == 'google' %}active{% endif %}">G Google</a>
+      <a href="{% url 'admin_panel:users' %}?source=password&q={{ q }}" class="ap-pill {% if source == 'password' %}active{% endif %}">Parol</a>
+    </div>
+    <form method="get" style="display:flex;gap:6px;align-items:center;margin:0;">
+      <input type="hidden" name="source" value="{{ source }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="Ism, telefon, @telegram..." class="ap-input" style="min-width:210px;">
+      <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">Qidirish</button>
+      {% if q %}<a href="{% url 'admin_panel:users' %}?source={{ source }}" class="ap-btn ap-btn-outline ap-btn-sm">Tozalash</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>Foydalanuvchi</th>
+          <th>Telefon / Email</th>
+          <th>Kirish</th>
+          <th>Rol</th>
+          <th>Balans</th>
+          <th>Holat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <div class="ap-user-cell">
+                <span class="ap-avatar" style="background:{{ u.avatar_color|default:'#059669' }};">{{ u.avatar_text|default:u.username|slice:":2"|upper }}</span>
+                <div>
+                  <strong>{{ u.full_name|default:u.username }}</strong>
+                  <div style="font-size:11.5px;color:#64748B;">@{{ u.username }} • {{ u.attempts_cnt }} test</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div>{{ u.phone|default:"—" }}</div>
+              <div style="font-size:11.5px;color:#64748B;">{{ u.email|default:"" }}</div>
+            </td>
+            <td>
+              {% if u.telegram_id %}<span class="ap-badge blue">✈️ {% if u.telegram_username %}@{{ u.telegram_username }}{% else %}TG{% endif %}</span>{% endif %}
+              {% if u.google_id %}<span class="ap-badge amber">G Google</span>{% endif %}
+              {% if not u.telegram_id and not u.google_id %}<span class="ap-badge gray">Parol</span>{% endif %}
+            </td>
+            <td>
+              {% if u.is_superuser or u.role == 'admin' %}
+                <span class="ap-badge green">Admin</span>
+              {% elif u.role == 'teacher' %}
+                <span class="ap-badge blue">O‘qituvchi</span>
+              {% else %}
+                <span class="ap-badge gray">O‘quvchi</span>
+              {% endif %}
+            </td>
+            <td><strong style="color:#B45309;">🪙 {{ u.coins }}</strong></td>
+            <td>
+              <form method="post" action="{% url 'admin_panel:user_toggle' u.id %}" style="margin:0;">
+                {% csrf_token %}
+                {% if u.status == 'active' %}
+                  <button type="submit" class="ap-badge green" style="cursor:pointer;">Faol</button>
+                {% else %}
+                  <button type="submit" class="ap-badge red" style="cursor:pointer;">Bloklangan</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">Foydalanuvchilar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

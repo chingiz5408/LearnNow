@@ -1,0 +1,287 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static ui_tags %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% get_admin_dashboard_stats as kpi %}
+
+<!-- TEZKOR SUPERUSER HAVOLALAR -->
+<div class="edu-quickbar">
+  <a href="{% url 'admin:billing_coinorder_changelist' %}" class="edu-qbtn is-gold">Buyurtmalar ({{ kpi.paid_orders_count }})</a>
+  <a href="{% url 'admin:billing_coinpackage_changelist' %}" class="edu-qbtn">Tarif rejalari</a>
+  <a href="{% url 'admin:billing_cointransaction_changelist' %}" class="edu-qbtn">Tanga Ledger</a>
+  <a href="{% url 'admin:accounts_user_changelist' %}" class="edu-qbtn">Foydalanuvchilar ({{ kpi.users_total }})</a>
+  <a href="{% url 'admin:articles_article_changelist' %}" class="edu-qbtn">Maqolalar</a>
+  <a href="{% url 'admin:articles_wordtranslationcache_changelist' %}" class="edu-qbtn">Tarjima lug‘ati</a>
+  <a href="{% url 'admin:mcp_server_mcpapitoken_changelist' %}" class="edu-qbtn">MCP Tokenlar</a>
+  <a href="{% url 'admin:mcp_server_mcpauditlog_changelist' %}" class="edu-qbtn">MCP Audit</a>
+  <a href="/panel/" class="edu-qbtn is-emerald">Test Studio →</a>
+</div>
+
+<!-- 1. MOLIYA VA ASOSIY KPI KARTALAR -->
+<div class="edu-kpi-grid">
+  <div class="edu-kpi-card is-gold">
+    <div class="edu-kpi-top">
+      <span class="edu-kpi-label">Jami tushum</span>
+      <span class="edu-kpi-icon" style="background:#fef3c7;color:#b45309;">💰</span>
+    </div>
+    <div class="edu-kpi-val">{{ kpi.revenue_uzs }} <span style="font-size:13px;font-weight:700;">so‘m</span></div>
+    <div class="edu-kpi-sub">To‘langan: <strong>{{ kpi.paid_orders_count }}</strong> • Kutilmoqda: <strong>{{ kpi.pending_orders_count }}</strong></div>
+  </div>
+
+  <div class="edu-kpi-card">
+    <div class="edu-kpi-top">
+      <span class="edu-kpi-label">Shu oylik / Bugungi</span>
+      <span class="edu-kpi-icon" style="background:#d1fae5;color:#065f46;">📅</span>
+    </div>
+    <div class="edu-kpi-val">{{ kpi.month_revenue_uzs }} <span style="font-size:13px;font-weight:700;">so‘m</span></div>
+    <div class="edu-kpi-sub">Bugun: <strong style="color:#059669;">{{ kpi.today_revenue_uzs }} so‘m</strong></div>
+  </div>
+
+  <div class="edu-kpi-card">
+    <div class="edu-kpi-top">
+      <span class="edu-kpi-label">Tanga iqtisodiyoti</span>
+      <span class="edu-kpi-icon" style="background:#ffedd5;color:#c2410c;">🪙</span>
+    </div>
+    <div class="edu-kpi-val">{{ kpi.total_coins }} <span style="font-size:13px;font-weight:700;">tanga</span></div>
+    <div class="edu-kpi-sub">Sotilgan: <strong>+{{ kpi.coins_purchased }}</strong> • Sarflangan: <strong>-{{ kpi.coins_spent }}</strong></div>
+  </div>
+
+  <div class="edu-kpi-card">
+    <div class="edu-kpi-top">
+      <span class="edu-kpi-label">Foydalanuvchilar &amp; Testlar</span>
+      <span class="edu-kpi-icon" style="background:#dbeafe;color:#1e40af;">👥</span>
+    </div>
+    <div class="edu-kpi-val">{{ kpi.users_total }} <span style="font-size:13px;font-weight:700;color:#64748b;">user</span></div>
+    <div class="edu-kpi-sub">✈️ TG: <strong>{{ kpi.tg_users }}</strong> • G: <strong>{{ kpi.google_users }}</strong> • Test: <strong>{{ kpi.active_exams }}</strong></div>
+  </div>
+</div>
+
+<!-- 2. 7 KUNLIK TUSHUM GRAFIGI + TARIFLAR BO'YICHA SOTUV -->
+<div class="edu-recent-grid">
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>📈 Oxirgi 7 kunlik tushum (so‘m)</h3>
+      <a href="{% url 'admin:billing_coinorder_changelist' %}?status__exact=paid">To‘langanlar →</a>
+    </div>
+    <div class="edu-rev-bars">
+      {% for b in kpi.rev_bars %}
+        <div class="edu-rev-col {% if b.is_today %}is-today{% endif %}" title="{{ b.label }}: {{ b.amount }} so‘m ({{ b.count }} ta)">
+          <span class="edu-rev-val">{{ b.amount_short }}</span>
+          <div class="edu-rev-track">
+            <div class="edu-rev-fill" style="height:{{ b.height_pct }}%;"></div>
+          </div>
+          <span class="edu-rev-lbl">{{ b.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% if kpi.provider_rows %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--hairline-color,#e2e8f0);">
+        {% for pr in kpi.provider_rows %}
+          <span class="edu-status st-paid">{{ pr.label }}: {{ pr.revenue_fmt }} so‘m ({{ pr.count }})</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>🏷️ Tariflar bo‘yicha sotuvlar</h3>
+      <a href="{% url 'admin:billing_coinpackage_changelist' %}">Tahrirlash →</a>
+    </div>
+    <table class="edu-mini-table">
+      <thead>
+        <tr><th>Tarif</th><th>Narxi / Tanga</th><th>Sotildi</th><th>Tushum</th></tr>
+      </thead>
+      <tbody>
+        {% for p in kpi.package_stats %}
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.price_fmt }} so‘m • 🪙 {{ p.coins_fmt }}</td>
+            <td><strong>{{ p.sold_count }} ta</strong></td>
+            <td><strong style="color:#059669;">{{ p.revenue_fmt }} so‘m</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. SO'NGGI TO'LOVLAR VA TANGALAR LEDGERI -->
+<div class="edu-recent-grid">
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>💳 So‘nggi buyurtmalar</h3>
+      <a href="{% url 'admin:billing_coinorder_changelist' %}">Barchasi →</a>
+    </div>
+    {% if kpi.recent_orders %}
+      <table class="edu-mini-table">
+        <thead>
+          <tr><th>Foydalanuvchi</th><th>Tarif</th><th>Summa</th><th>Holat</th></tr>
+        </thead>
+        <tbody>
+          {% for o in kpi.recent_orders %}
+            <tr>
+              <td><strong>{{ o.user.full_name|default:o.user.username }}</strong></td>
+              <td>{{ o.package.name }} ({{ o.coins_formatted }} 🪙)</td>
+              <td>{{ o.price_formatted }} so‘m</td>
+              <td><span class="edu-status st-{{ o.status }}">{{ o.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="edu-empty">Hozircha buyurtmalar yo‘q.</p>
+    {% endif %}
+  </div>
+
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>📒 So‘nggi tanga harakatlari (Ledger)</h3>
+      <a href="{% url 'admin:billing_cointransaction_changelist' %}">Barchasi →</a>
+    </div>
+    {% if kpi.recent_txs %}
+      <table class="edu-mini-table">
+        <thead>
+          <tr><th>Foydalanuvchi</th><th>Miqdor</th><th>Qoldiq</th><th>Izoh</th></tr>
+        </thead>
+        <tbody>
+          {% for tx in kpi.recent_txs %}
+            <tr>
+              <td><strong>{{ tx.user.full_name|default:tx.user.username }}</strong></td>
+              <td><strong style="color:{% if tx.amount >= 0 %}#059669{% else %}#dc2626{% endif %};">{% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }} 🪙</strong></td>
+              <td>{{ tx.balance_after }} 🪙</td>
+              <td>{{ tx.description|truncatechars:34 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="edu-empty">Hozircha amaliyotlar yo‘q.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 4. USTOZLAR (TEST TUZUVCHILAR) VA TESTLAR ISHLANISH HISOBOTI -->
+<div class="edu-recent-grid">
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>Ustozlar va test tuzuvchilar hisoboti</h3>
+      <a href="{% url 'admin:exams_exam_changelist' %}">Barcha testlar →</a>
+    </div>
+    {% if kpi.author_stats %}
+      <table class="edu-mini-table">
+        <thead>
+          <tr><th>Tuzuvchi</th><th>Tuzgan testlari</th><th>Ishlandi</th><th>O‘quvchilar</th></tr>
+        </thead>
+        <tbody>
+          {% for au in kpi.author_stats %}
+            <tr>
+              <td>
+                <strong>{{ au.name }}</strong>
+                <div style="font-size:11px;color:#64748b;">{{ au.role }}</div>
+              </td>
+              <td>
+                {% if au.author_id %}
+                  <a href="{% url 'admin:exams_exam_changelist' %}?created_by__id__exact={{ au.author_id }}" style="font-weight:700;color:#059669;">
+                    {{ au.exams_count }} ta ({{ au.active_count }} faol)
+                  </a>
+                {% else %}
+                  <a href="{% url 'admin:exams_exam_changelist' %}?created_by__isnull=True" style="font-weight:700;color:#64748b;">
+                    {{ au.exams_count }} ta ({{ au.active_count }} faol)
+                  </a>
+                {% endif %}
+              </td>
+              <td><strong>{{ au.attempts_count }} marta</strong></td>
+              <td>{{ au.unique_students }} nafar</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="edu-empty">Hozircha testlar mavjud emas.</p>
+    {% endif %}
+  </div>
+
+  <div class="edu-panel">
+    <div class="edu-panel-head">
+      <h3>Testlar bo‘yicha ishlanish va kimlar ishlagani</h3>
+      <a href="{% url 'admin:exams_examattempt_changelist' %}">Barcha urinishlar →</a>
+    </div>
+    {% if kpi.exam_usage_rows %}
+      <table class="edu-mini-table">
+        <thead>
+          <tr><th>Imtihon</th><th>Muallif</th><th>Ishlandi</th><th>Kimlar ishlagan</th></tr>
+        </thead>
+        <tbody>
+          {% for ex in kpi.exam_usage_rows %}
+            <tr>
+              <td>
+                <a href="{% url 'admin:exams_exam_change' ex.id %}" style="font-weight:700;">{{ ex.title|truncatechars:30 }}</a>
+                <div style="font-size:11px;color:#64748b;">{{ ex.family }}</div>
+              </td>
+              <td>{{ ex.author }}</td>
+              <td>
+                <a href="{% url 'admin:exams_examattempt_changelist' %}?exam__id__exact={{ ex.id }}" style="font-weight:700;color:#059669;">
+                  {{ ex.attempts_count }} marta
+                </a>
+              </td>
+              <td style="font-size:12px;">
+                {% if ex.takers_preview %}
+                  <a href="{% url 'admin:exams_examattempt_changelist' %}?exam__id__exact={{ ex.id }}" style="color:inherit;">
+                    {{ ex.takers_preview }}
+                  </a>
+                {% else %}
+                  <span style="color:#94a3b8;">Hali ishlanmagan</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="edu-empty">Hozircha testlar mavjud emas.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div id="content-main">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <div class="module" id="recent-actions-module">
+    <h2>{% translate 'Recent actions' %}</h2>
+    <h3>{% translate 'My actions' %}</h3>
+    {% load log %}
+    {% get_admin_log 8 as admin_log for_user user %}
+    {% if not admin_log %}
+      <p>{% translate 'None available' %}</p>
+    {% else %}
+      <ul class="actionlist">
+        {% for entry in admin_log %}
+          <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              {{ entry.object_repr }}
+            {% else %}
+              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <br>
+            {% if entry.content_type %}
+              <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

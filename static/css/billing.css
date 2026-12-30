@@ -1,0 +1,348 @@
+/* ==========================================================================
+   HISOB-KITOB, TANGALAR VA TARIF REJALARI (3D GLASSMORPHISM)
+   ========================================================================== */
+.billing-wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.billing-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 26px 30px;
+}
+
+.billing-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #047857;
+  margin-bottom: 6px;
+}
+
+.billing-hero h1 {
+  font-size: var(--text-2xl);
+  margin: 0 0 8px;
+  color: var(--text-primary);
+}
+
+.billing-hero p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.55;
+}
+
+.billing-balance-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.22), rgba(249, 115, 22, 0.16));
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  box-shadow:
+    0 12px 26px rgba(245, 158, 11, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  min-width: 210px;
+}
+
+.billing-coin-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  flex-shrink: 0;
+}
+
+.billing-balance-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.billing-balance-value {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+/* 3 ta tarif rejasi gridi */
+.tariff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.tariff-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 24px;
+  border-radius: 24px !important;
+  overflow: hidden;
+}
+
+.tariff-card.is-popular {
+  border: 2px solid rgba(16, 185, 129, 0.68) !important;
+  box-shadow:
+    0 22px 46px rgba(16, 185, 129, 0.22),
+    0 0 28px rgba(16, 185, 129, 0.22),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96) !important;
+}
+
+.tariff-card.is-starter {
+  border: 2px solid rgba(245, 158, 11, 0.78) !important;
+  box-shadow:
+    0 20px 44px rgba(217, 119, 6, 0.20),
+    0 0 26px rgba(251, 191, 36, 0.22),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96) !important;
+}
+
+.gold-corner-ribbon {
+  position: absolute;
+  top: 24px;
+  right: -44px;
+  width: 174px;
+  padding: 6px 0;
+  text-align: center;
+  transform: rotate(45deg);
+  z-index: 5;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #451a03;
+  background: linear-gradient(110deg, #d97706 0%, #f59e0b 25%, #fef08a 48%, #fbbf24 68%, #d97706 100%);
+  background-size: 240% 100%;
+  animation: goldRibbonShimmer 2.8s linear infinite;
+  box-shadow:
+    0 6px 16px rgba(217, 119, 6, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.80),
+    inset 0 -1px 0 rgba(146, 64, 14, 0.35);
+  border-top: 1px solid rgba(254, 240, 138, 0.85);
+  border-bottom: 1px solid rgba(180, 83, 9, 0.45);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.gold-corner-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.78) 50%, transparent 80%);
+  transform: translateX(-120%);
+  animation: goldRibbonGleam 2.6s ease-in-out infinite;
+}
+
+@keyframes goldRibbonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -40% 0; }
+}
+
+@keyframes goldRibbonGleam {
+  0%, 25% { transform: translateX(-120%); }
+  65%, 100% { transform: translateX(140%); }
+}
+
+.tariff-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.tariff-name {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.tariff-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(6, 182, 212, 0.16));
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.tariff-coins-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.tariff-coins-num {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #047857;
+  line-height: 1.05;
+}
+
+.tariff-coins-unit {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.tariff-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  margin: 12px 0 14px;
+}
+
+.tariff-price {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.tariff-unit-price {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.tariff-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+
+.tariff-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tariff-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tariff-check {
+  color: #10b981;
+  font-weight: 900;
+}
+
+.tariff-buy-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 140, 66, 0.85);
+  background: linear-gradient(135deg, #FF7A2F 0%, #F95700 100%);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(249, 87, 0, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
+}
+
+.tariff-buy-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px rgba(249, 87, 0, 0.36);
+}
+
+.onboarding-bonus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 26px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.14));
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 32px rgba(16, 185, 129, 0.14);
+}
+
+.onboarding-skip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+}
+
+.tx-amount {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tx-amount.positive {
+  color: #059669;
+}
+
+.tx-amount.negative {
+  color: #dc2626;
+}
+
+[data-theme="dark"] .billing-hero-kicker,
+[data-theme="dark"] .tariff-coins-num {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .tariff-badge {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.24);
+}
+
+[data-theme="dark"] .tariff-price-row {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 920px) {
+  .tariff-grid {
+    grid-template-columns: 1fr;
+  }
+}

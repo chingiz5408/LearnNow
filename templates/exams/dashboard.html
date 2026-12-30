@@ -1,0 +1,469 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=6">
+<style>
+  .chart-wrap { position: relative; width: 100%; min-height: 220px; }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+    opacity: 0;
+    transform: translate(-50%, -115%);
+    transition: opacity 0.12s ease;
+    white-space: nowrap;
+    z-index: 20;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .skill-bar-track { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.24); overflow: hidden; margin-top: 6px; }
+  .skill-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+  .weak-skill-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 251, 235, 0.84);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #92400e;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrap">
+  <!-- IMTIHON YO'NALISHI O'TKAZGICHI -->
+  <nav class="card dash-track-bar" aria-label="Imtihon yo‘nalishi">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#065F46;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Yo‘nalish:</span>
+    </div>
+    <div class="dash-track-pills">
+      {% for t in track_tabs %}
+        <a href="?track={{ t.key }}" class="dash-track-pill {% if active_track == t.key %}active{% endif %}">
+          <span>{{ t.code }}</span>
+          <span class="dash-track-lang">{{ t.language_label }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <!-- 1-QATOR: SHAXSIY HERO + DOIRAVIY DARAJA KARTASI -->
+  <section class="dash-top-bento">
+    <div class="dash-hero">
+      <div class="dash-hero-text">
+        <span class="dash-hero-kicker" id="dash-greeting">{{ greeting|default:"Xayrli kun" }}</span>
+        <h1>Salom, {% if request.user.is_authenticated %}{{ request.user.full_name|default:request.user.username }}{% else %}Do‘st{% endif %}!</h1>
+        <p>
+          <strong>{{ active_track_meta.title }}</strong> ({{ active_track_meta.scale_label }}) bo‘yicha tayyorgarlik markazingiz.
+          {% if weakest_skill %}
+            Tavsiya: <strong>{{ weakest_skill.label }}</strong> bo‘limini mashq qiling.
+          {% elif attempts_total %}
+            Ushbu yo‘nalishda <strong>{{ attempts_total }} ta</strong> sinov topshirgansiz.
+          {% else %}
+            Birinchi sinov imtihonini boshlab, joriy darajangizni aniqlang.
+          {% endif %}
+        </p>
+        <div class="dash-hero-actions">
+          <a class="btn-lime" href="{% url 'exams:library' active_track %}">{{ active_track_meta.code }} imtihon boshlash →</a>
+          <a class="btn-white-glass" href="{% url 'articles:list' %}?lang={{ active_track_meta.language_code }}">{{ active_track_meta.language_label }} maqolalari</a>
+        </div>
+      </div>
+    </div>
+
+    <article class="card dash-level-card">
+      <div class="dash-ring-wrap">
+        <svg class="dash-ring-svg" viewBox="0 0 108 108" aria-hidden="true">
+          <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="9"/>
+          <circle cx="54" cy="54" r="44" fill="none" stroke="#065F46" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="{{ ring_offset }}"/>
+        </svg>
+        <div class="dash-ring-center">
+          <span class="dash-ring-pct">{% if attempts_total %}{{ avg_score }}%{% else %}—{% endif %}</span>
+          <span class="dash-ring-sub">{{ active_track_meta.code }}</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">{{ active_track_meta.code }} joriy daraja</div>
+        <div style="font-size:18px;font-weight:900;color:#065F46;margin-top:2px;">
+          {% if track_level_label %}{{ track_level_label }}{% else %}Aniqlanmagan{% endif %}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2-QATOR: 4 TA IXCHAM KPI BENTO-KARTA (RASMIY SVG IKONKALAR) -->
+  <section class="dash-bento-kpis">
+    <!-- 1. Faollik / Streak -->
+    <article class="card dash-kpi-card">
+      <div class="dash-kpi-head">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">Haftalik faollik</span>
+        <span class="dash-svg-badge tone-orange">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </span>
+      </div>
+      <div class="dash-kpi-num">{{ streak_days }} kun</div>
+      <div class="dash-week-dots">
+        {% for d in week_activity %}
+          <div class="dash-week-dot {% if d.active %}is-active{% endif %} {% if d.is_today %}is-today{% endif %}">
+            <span></span>{{ d.label }}
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <!-- 2. Topshirilgan testlar -->
+    <article class="card dash-kpi-card">
+      <div class="dash-kpi-head">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">Topshirilgan testlar</span>
+        <span class="dash-svg-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+        </span>
+      </div>
+      <div class="dash-kpi-num">{{ attempts_total }}</div>
+      <div class="dash-kpi-foot">+{{ week_tests_count }} ta oxirgi 7 kunda</div>
+    </article>
+
+    <!-- 3. Shaxsiy rekord -->
+    <article class="card dash-kpi-card">
+      <div class="dash-kpi-head">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">Shaxsiy rekord</span>
+        <span class="dash-svg-badge tone-blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        </span>
+      </div>
+      <div class="dash-kpi-num">{% if attempts_total %}{{ best_score }}%{% else %}—{% endif %}</div>
+      <div class="dash-kpi-foot">{% if best_attempt_title %}{{ best_attempt_title|truncatechars:30 }}{% else %}Birinchi natijangiz kutilmoqda{% endif %}</div>
+    </article>
+
+    <!-- 4. Balans va Maqolalar -->
+    <article class="card dash-kpi-card">
+      <div class="dash-kpi-head">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">Tanga balansi</span>
+        <span class="dash-svg-badge tone-violet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 1.8 5 1.8 5 3.8a2.5 2.5 0 0 1-5 0"/><path d="M12 6.5v11"/></svg>
+        </span>
+      </div>
+      <div class="dash-kpi-num">{% if request.user.is_authenticated %}{{ request.user.coins }}{% else %}0{% endif %}</div>
+      <div class="dash-kpi-foot" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span>{{ unlocked_articles_count }} ta ochilgan maqola</span>
+        <a href="{% url 'billing:tariffs' %}" style="color:#065F46;font-weight:800;text-decoration:none;">To‘ldirish →</a>
+      </div>
+    </article>
+  </section>
+
+  {% if request.user.is_authenticated %}
+    <!-- 3-QATOR: TAHLIL MARKAZI (O'SISH DINAMIKASI + 4 KO'NIKMA) -->
+    <section class="dash-two-col">
+      <!-- O'SISH GRAFIGI -->
+      <article class="card">
+        <div class="card-header">
+          <div class="dash-card-title-row">
+            <span class="dash-svg-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </span>
+            <div>
+              <h3 class="card-title">O‘sish dinamikasi</h3>
+              <p class="card-subtitle">Oxirgi 12 ta baholangan natija (%)</p>
+            </div>
+          </div>
+          {% if trend_delta != None %}
+            <span class="dash-trend-pill {% if trend_delta >= 0 %}is-up{% else %}is-down{% endif %}">
+              {% if trend_delta >= 0 %}+{{ trend_delta }}% ↑{% else %}{{ trend_delta }}% ↓{% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        {% if progress_points %}
+          <div class="chart-wrap" id="dash-line-chart-wrap">
+            <div class="chart-tooltip" id="dash-line-tooltip"></div>
+            <svg id="dash-line-svg" viewBox="0 0 520 220" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+        {% else %}
+          <div style="padding:40px 12px;text-align:center;color:var(--text-muted);font-size:13px;">
+            Grafik shakllanishi uchun kamida 1 ta test topshiring.
+          </div>
+        {% endif %}
+      </article>
+
+      <!-- 4 TA KO'NIKMA TAHLILI -->
+      <article class="card">
+        <div class="card-header">
+          <div class="dash-card-title-row">
+            <span class="dash-svg-badge tone-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
+            <div>
+              <h3 class="card-title">Ko‘nikmalar tahlili</h3>
+              <p class="card-subtitle">Har bir bo‘lim ustiga bosib mashq qiling</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          {% for sk in skill_stats %}
+            <a href="{% url 'exams:library' recommend_family %}?skill={{ sk.key }}" class="dash-skill-link">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;">
+                  {% if sk.key == 'listening' %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ sk.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  {% elif sk.key == 'reading' %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ sk.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  {% elif sk.key == 'writing' %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ sk.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  {% else %}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ sk.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  {% endif %}
+                  <span>{{ sk.label }}</span>
+                  <span style="color:var(--text-muted);font-size:11.5px;font-weight:600;">({{ sk.count }} ta)</span>
+                </span>
+                <strong style="color:{{ sk.color }};">{% if sk.count %}{{ sk.avg }}%{% else %}—{% endif %}</strong>
+              </div>
+              <div class="skill-bar-track">
+                <div class="skill-bar-fill" style="width:{{ sk.avg }}%;background:{{ sk.color }};"></div>
+              </div>
+            </a>
+          {% endfor %}
+
+          {% if weakest_skill %}
+            <div class="weak-skill-banner">
+              <div>
+                <strong>Tavsiya:</strong> <strong>{{ weakest_skill.label }} ({{ weakest_skill.avg }}%)</strong> bo‘limini kuchaytiring.
+              </div>
+              <a class="btn btn-primary btn-sm" href="{% url 'exams:library' recommend_family %}?skill={{ weakest_skill.key }}">
+                Mashq qilish →
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    </section>
+  {% endif %}
+
+  <!-- 4-QATOR: SO'NGGI NATIJALAR + TAVSIYA ETILGAN MAQOLALAR -->
+  <section class="dash-two-col">
+    <!-- SO'NGGI NATIJALAR -->
+    <article class="card">
+      <div class="card-header">
+        <div class="dash-card-title-row">
+          <span class="dash-svg-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <div>
+            <h3 class="card-title">So‘nggi natijalar</h3>
+            <p class="card-subtitle">Oxirgi topshirilgan imtihonlar</p>
+          </div>
+        </div>
+        {% if attempts_total %}<a class="btn btn-ghost btn-sm" href="{% url 'exams:results' %}">Barchasi →</a>{% endif %}
+      </div>
+
+      {% if recent_rows %}
+        <div class="list-stack">
+          {% for row in recent_rows %}
+            {% with a=row.attempt %}
+            <a class="list-item dash-recent" href="{% url 'exams:attempt_result' a.id %}">
+              <span class="dash-svg-badge" style="width:34px;height:34px;border-radius:10px;">
+                {% if row.skill_key == 'listening' %}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                {% elif row.skill_key == 'reading' %}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                {% elif row.skill_key == 'writing' %}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                {% elif row.skill_key == 'speaking' %}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                {% else %}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                {% endif %}
+              </span>
+              <div style="min-width:0;flex:1;text-align:left;">
+                <div class="list-item-title">{{ a.exam_title_snapshot }}</div>
+                <div class="list-item-meta">{{ a.submitted_at|date:"Y-m-d H:i"|default:"Jarayonda" }}{% if a.overall_sub %} • {{ a.overall_sub }}{% endif %}</div>
+              </div>
+              <span class="badge {% if a.score_pct and a.score_pct >= 65 %}badge-lime{% else %}badge-primary{% endif %}">
+                {% if a.overall_label %}{{ a.overall_label }}{% elif a.score_pct != None %}{{ a.score_pct }}%{% else %}Jarayonda{% endif %}
+              </span>
+            </a>
+            {% endwith %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dash-empty">
+          <strong>Hali natijalar yo‘q</strong>
+          <p>Imtihonlar bo‘limidan sinov testini topshiring — natijalar va tahlil shu yerda ko‘rinadi.</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'exams:hub' %}">Imtihon tanlash →</a>
+        </div>
+      {% endif %}
+    </article>
+
+    <!-- TAVSIYA ETILGAN MAQOLALAR -->
+    <article class="card">
+      <div class="card-header">
+        <div class="dash-card-title-row">
+          <span class="dash-svg-badge tone-violet">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <div>
+            <h3 class="card-title">{{ active_track_meta.language_label }} maqolalari</h3>
+            <p class="card-subtitle">Interaktiv tarjima va marker bilan o‘qing</p>
+          </div>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{% url 'articles:list' %}?lang={{ active_track_meta.language_code }}">Barchasi →</a>
+      </div>
+
+      {% if recommended_articles %}
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          {% for art in recommended_articles %}
+            <a href="{% url 'articles:detail' art.slug %}" class="dash-art-item">
+              {% if art.cover_image_url %}
+                <img src="{{ art.cover_image_url }}" alt="{{ art.title }}" class="dash-art-thumb">
+              {% endif %}
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13.5px;font-weight:800;line-height:1.35;color:var(--text-primary);">{{ art.title|truncatechars:52 }}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>{{ art.get_language_display }}</span>
+                  <span>• {{ art.level_code }}</span>
+                  <span>• {{ art.reading_minutes }} daq</span>
+                </div>
+              </div>
+              <span class="badge {% if art.is_unlocked %}badge-lime{% else %}badge-primary{% endif %}" style="white-space:nowrap;">
+                {% if art.is_unlocked %}Ochilgan{% else %}{{ art.coin_price }} tanga{% endif %}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dash-empty">
+          <p>Hozircha faol maqolalar mavjud emas.</p>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+</div>
+
+{{ progress_points|json_script:"dash-progress-data" }}
+
+{% if needs_target_exam and not show_tariff_modal %}
+  <!-- BIRINCHI KIRISHDA MAQSAD IMTIHONINI TANLASH MODALI -->
+  <div class="track-modal-backdrop" id="target-exam-modal" role="dialog" aria-modal="true">
+    <div class="track-modal-box">
+      <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#065F46;">
+        Shaxsiy tayyorgarlik rejasi
+      </div>
+      <h2 style="margin:6px 0 6px;font-size:22px;font-weight:900;color:#0F172A;">Qaysi imtihonga tayyorlanmoqchisiz?</h2>
+      <p style="margin:0;font-size:13.5px;color:#475569;line-height:1.55;">
+        Dashboard statistikasi, baholash mezonlari va maqolalar tanlangan imtihoningizga moslashtiriladi. Keyinchalik istalgan vaqtda almashtirishingiz mumkin.
+      </p>
+
+      <form method="post" action="{% url 'accounts:set_target_exam' %}" class="track-modal-grid">
+        {% csrf_token %}
+        {% for t in track_tabs %}
+          <button type="submit" name="target_exam" value="{{ t.key }}" class="track-choice-btn">
+            <span class="track-choice-code">{{ t.code }}</span>
+            <span class="track-choice-title">{{ t.title }}</span>
+            <span class="track-choice-meta">{{ t.language_label }} • {{ t.scale_label }}</span>
+          </button>
+        {% endfor %}
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var gEl = document.getElementById('dash-greeting');
+  if (gEl) {
+    var h = new Date().getHours();
+    if (h >= 5 && h < 12) gEl.textContent = 'Xayrli tong';
+    else if (h >= 12 && h < 18) gEl.textContent = 'Xayrli kun';
+    else if (h >= 18 && h < 22) gEl.textContent = 'Xayrli kech';
+    else gEl.textContent = 'Xayrli tun';
+  }
+})();
+(function () {
+  var dataEl = document.getElementById('dash-progress-data');
+  var svg = document.getElementById('dash-line-svg');
+  var wrap = document.getElementById('dash-line-chart-wrap');
+  var tooltip = document.getElementById('dash-line-tooltip');
+  if (!dataEl || !svg || !wrap) return;
+  var points = JSON.parse(dataEl.textContent || '[]');
+  if (!points.length) return;
+
+  var W = 520, H = 220, padL = 42, padR = 20, padT = 18, padB = 34;
+  var innerW = W - padL - padR;
+  var innerH = H - padT - padB;
+  var ns = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs) {
+    var node = document.createElementNS(ns, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    return node;
+  }
+
+  var defs = el('defs');
+  var grad = el('linearGradient', { id: 'dashAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+  grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#065F46', 'stop-opacity': '0.28' }));
+  grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#065F46', 'stop-opacity': '0.02' }));
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  [0, 25, 50, 75, 100].forEach(function (val) {
+    var y = padT + innerH - (val / 100) * innerH;
+    svg.appendChild(el('line', {
+      x1: padL, y1: y, x2: W - padR, y2: y,
+      stroke: val === 0 ? '#cbd5e1' : '#e2e8f0',
+      'stroke-dasharray': val === 0 ? '' : '4 4'
+    }));
+    var t = el('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': '10.5', fill: '#64748b' });
+    t.textContent = val + '%';
+    svg.appendChild(t);
+  });
+
+  var coords = points.map(function (p, i) {
+    var x = points.length === 1 ? padL + innerW / 2 : padL + (i / (points.length - 1)) * innerW;
+    var y = padT + innerH - (Math.max(0, Math.min(100, p.score)) / 100) * innerH;
+    return { x: x, y: y, p: p };
+  });
+
+  if (coords.length > 1) {
+    var lineD = coords.map(function (c, i) { return (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+    var areaD = lineD + ' L' + coords[coords.length - 1].x.toFixed(1) + ',' + (padT + innerH) + ' L' + coords[0].x.toFixed(1) + ',' + (padT + innerH) + ' Z';
+    svg.appendChild(el('path', { d: areaD, fill: 'url(#dashAreaGrad)' }));
+    svg.appendChild(el('path', { d: lineD, fill: 'none', stroke: '#065F46', 'stroke-width': '3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  }
+
+  coords.forEach(function (c) {
+    var lbl = el('text', { x: c.x, y: H - 10, 'text-anchor': 'middle', 'font-size': '10', fill: '#64748b' });
+    lbl.textContent = c.p.label;
+    svg.appendChild(lbl);
+
+    var dot = el('circle', { cx: c.x, cy: c.y, r: '5.5', fill: '#065F46', stroke: '#ffffff', 'stroke-width': '2', style: 'cursor:pointer;' });
+    dot.addEventListener('mouseenter', function () {
+      if (!tooltip) return;
+      tooltip.innerHTML = '<strong>' + c.p.title + '</strong><br>' + c.p.label + ' • ' + c.p.score + '% (' + c.p.badge + ')';
+      tooltip.style.left = ((c.x / W) * 100) + '%';
+      tooltip.style.top = ((c.y / H) * 100) + '%';
+      tooltip.classList.add('visible');
+    });
+    dot.addEventListener('mouseleave', function () {
+      if (tooltip) tooltip.classList.remove('visible');
+    });
+    svg.appendChild(dot);
+  });
+})();
+</script>
+{% endblock %}

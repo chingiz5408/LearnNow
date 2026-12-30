@@ -1,0 +1,127 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<!-- 1. TEST STUDIO KPI KARTALARI -->
+<section class="ap-kpi-grid">
+  <article class="ap-kpi">
+    <div class="ap-kpi-top">
+      <span class="ap-kpi-label">Jami imtihonlar</span>
+      <span class="ap-kpi-icon" style="background:#EFF6FF;color:#1D4ED8;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+      </span>
+    </div>
+    <div class="ap-kpi-val">{{ total_exams }}</div>
+    <div class="ap-kpi-sub">Faol: <strong>{{ active_exams }}</strong> • Qoralama: <strong>{{ draft_exams }}</strong></div>
+  </article>
+
+  <article class="ap-kpi">
+    <div class="ap-kpi-top">
+      <span class="ap-kpi-label">Savollar bazasi</span>
+      <span class="ap-kpi-icon" style="background:#ECFDF5;color:#047857;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+    </div>
+    <div class="ap-kpi-val">{{ total_questions }}</div>
+    <div class="ap-kpi-sub">Barcha bo‘limlardagi savollar</div>
+  </article>
+
+  <article class="ap-kpi">
+    <div class="ap-kpi-top">
+      <span class="ap-kpi-label">QA Sifat holati</span>
+      <span class="ap-kpi-icon" style="background:#FFFBEB;color:#B45309;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="ap-kpi-val">{{ ready_exams }} <span style="font-size:13px;font-weight:700;color:#64748B;">/ {{ total_exams }}</span></div>
+    <div class="ap-kpi-sub">{% if issues_count %}<strong style="color:#DC2626;">{{ issues_count }} ta</strong> testda xato bor{% else %}Barcha testlar tayyor{% endif %}</div>
+  </article>
+
+  <article class="ap-kpi">
+    <div class="ap-kpi-top">
+      <span class="ap-kpi-label">Topshirilgan urinishlar</span>
+      <span class="ap-kpi-icon" style="background:#FFF7ED;color:#C2410C;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </span>
+    </div>
+    <div class="ap-kpi-val">{{ attempts_total }}</div>
+    <div class="ap-kpi-sub">O‘rtacha natija: <strong>{{ avg_score }}%</strong></div>
+  </article>
+</section>
+
+<!-- 2. 7 KUNLIK FAOLLIK -->
+<section class="ap-card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+    <div>
+      <h3 style="margin:0;font-size:15px;font-weight:700;">Oxirgi 7 kunlik test ishlash faolligi</h3>
+      <p style="margin:2px 0 0;font-size:12.5px;color:#64748B;">Kunlik topshirilgan testlar soni</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a href="{% url 'admin_panel:qa' %}" class="ap-btn ap-btn-outline ap-btn-sm">QA tekshiruv →</a>
+      <a href="{% url 'admin_panel:exam_create' %}" class="ap-btn ap-btn-primary ap-btn-sm">+ Yangi test</a>
+    </div>
+  </div>
+  <div class="ap-bars">
+    {% for b in daily_bars %}
+      <div class="ap-bar-col {% if b.is_today %}today{% endif %}">
+        <span style="font-size:11.5px;font-weight:700;">{{ b.attempts }}</span>
+        <div class="ap-bar-track">
+          <div class="ap-bar-fill" style="height:{{ b.height_pct }}%;"></div>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:#64748B;">{{ b.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. QA OGOHLANTIRISHLARI VA SO'NGGI NATIJALAR -->
+<section class="ap-grid-2">
+  <div class="ap-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:14.5px;font-weight:700;">Tekshirish kerak bo‘lgan testlar (QA)</h3>
+      <a href="{% url 'admin_panel:qa' %}" style="font-size:12px;font-weight:600;color:#059669;text-decoration:none;">Barchasi →</a>
+    </div>
+    {% if issues_exams %}
+      {% for r in issues_exams %}
+        <div class="builder-q-item" style="align-items:center;">
+          <div style="min-width:0;flex:1;">
+            <strong style="font-size:13px;">{{ r.exam.title|truncatechars:42 }}</strong>
+            <div style="font-size:11.5px;color:#DC2626;margin-top:2px;">
+              {% if r.issues %}{{ r.issues.0 }}{% elif r.warnings %}<span style="color:#B45309;">{{ r.warnings.0 }}</span>{% endif %}
+            </div>
+          </div>
+          <a href="{% url 'admin_panel:exam_builder' r.exam.slug %}" class="ap-btn ap-btn-outline ap-btn-sm">Tuzatish</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="margin:0;color:#059669;font-size:13px;font-weight:600;">Barcha testlar QA tekshiruvidan to‘liq o‘tgan.</p>
+    {% endif %}
+  </div>
+
+  <div class="ap-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:14.5px;font-weight:700;">So‘nggi topshirilgan testlar</h3>
+      <a href="{% url 'admin_panel:attempts' %}" style="font-size:12px;font-weight:600;color:#059669;text-decoration:none;">Barchasi →</a>
+    </div>
+    {% if recent_attempts %}
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <thead>
+            <tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for a in recent_attempts %}
+              <tr>
+                <td><strong>{{ a.user.full_name|default:a.user.username }}</strong></td>
+                <td>{{ a.exam_title_snapshot|truncatechars:28 }}</td>
+                <td>{% if a.score_pct != None %}<strong>{{ a.score_pct }}%</strong>{% else %}—{% endif %}</td>
+                <td><a href="{% url 'admin_panel:attempt_detail' a.id %}" class="ap-btn ap-btn-outline ap-btn-sm">Ko‘rish</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="margin:0;color:#64748B;font-size:13px;">Hozircha urinishlar yo‘q.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<div style="max-width:760px;">
+  <div style="margin-bottom:14px;">
+    <a href="{% url 'admin_panel:exams' %}" class="ap-btn ap-btn-outline ap-btn-sm">← Testlar ro‘yxatiga qaytish</a>
+  </div>
+
+  <section class="ap-card">
+    <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">Yangi imtihon yaratish</h2>
+    <p style="margin:0 0 18px;font-size:13px;color:#64748B;">Asosiy ma’lumotlarni kiriting — keyingi bosqichda vizual builderda Part va savollarni qo‘shasiz.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="ap-field">
+        <label class="ap-label" for="id_title">Imtihon nomi *</label>
+        <input class="ap-input" id="id_title" name="title" type="text" placeholder="Masalan: CEFR Multilevel Reading — Test 5 (35 savol)" style="width:100%;" required>
+      </div>
+
+      <div class="ap-row-3">
+        <div class="ap-field">
+          <label class="ap-label" for="id_family">Yo‘nalish *</label>
+          <select class="ap-select" id="id_family" name="exam_family" style="width:100%;">
+            {% for val, label in families %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="ap-field">
+          <label class="ap-label" for="id_skill">Asosiy ko‘nikma</label>
+          <select class="ap-select" id="id_skill" name="skill" style="width:100%;">
+            <option value="reading">📖 Reading (20 tanga)</option>
+            <option value="listening">🎧 Listening (20 tanga)</option>
+            <option value="writing">✍️ Writing (40 tanga)</option>
+            <option value="speaking">🎤 Speaking (40 tanga)</option>
+            <option value="full">🏅 Full Mock (100 tanga)</option>
+          </select>
+        </div>
+
+        <div class="ap-field">
+          <label class="ap-label" for="id_type">Imtihon turi</label>
+          <select class="ap-select" id="id_type" name="exam_type" style="width:100%;">
+            {% for val, label in exam_types %}
+              <option value="{{ val }}" {% if val == 'section' %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="ap-row-2">
+        <div class="ap-field">
+          <label class="ap-label" for="id_duration">Vaqt (daqiqa)</label>
+          <input class="ap-input" id="id_duration" name="duration_minutes" type="number" value="60" min="5" style="width:100%;">
+        </div>
+        <div class="ap-field">
+          <label class="ap-label" for="id_level">Daraja (ixtiyoriy)</label>
+          <input class="ap-input" id="id_level" name="level_code" type="text" placeholder="B1-C1 / Academic" style="width:100%;">
+        </div>
+      </div>
+
+      <div class="ap-row-2">
+        <div class="ap-field">
+          <label class="ap-label" for="id_slug">Slug (ixtiyoriy — avtomatik yasaladi)</label>
+          <input class="ap-input" id="id_slug" name="slug" type="text" placeholder="cefr-reading-5" style="width:100%;">
+        </div>
+        <div class="ap-field">
+          <label class="ap-label" for="id_lang">Til</label>
+          <input class="ap-input" id="id_lang" name="language" type="text" value="english" style="width:100%;">
+        </div>
+      </div>
+
+      <div class="ap-field">
+        <label class="ap-label" for="id_desc">Qisqa tavsif</label>
+        <textarea class="ap-textarea" id="id_desc" name="description" rows="2" style="width:100%;" placeholder="Imtihon haqida qisqa izoh..."></textarea>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12.5px;color:#92400E;margin-bottom:14px;">
+        ⏳ Yangi test avval <strong>Tasdiqlash kutilmoqda (Qoralama)</strong> holatida saqlanadi. Savollarni kiritib sinab ko‘rgach, «Tasdiqlash va ochish» tugmasi bilan o‘quvchilarga ochasiz.
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="submit" class="ap-btn ap-btn-primary">Yaratish va Builder’ga o‘tish →</button>
+        <a href="{% url 'admin_panel:exams' %}" class="ap-btn ap-btn-outline">Bekor qilish</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

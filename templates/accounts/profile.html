@@ -1,0 +1,86 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Hisob{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}?v=1">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="acc-wrap">
+  <section class="card acc-profile">
+    <div class="avatar acc-avatar" style="background:{{ request.user.avatar_color|default:'#FF5733' }};">
+      {{ request.user.avatar_text|default:request.user.username|slice:":2"|upper }}
+    </div>
+    <div class="acc-profile-info">
+      <h1 class="bento-page-title" style="margin:0;">{{ request.user.full_name|default:request.user.username }}</h1>
+      <div class="acc-profile-meta">
+        <span>{{ request.user.handle|default:"" }}</span>
+        <span class="badge badge-primary">{{ request.user.get_role_display }}</span>
+        {% if request.user.level_label %}<span class="badge badge-lime">{{ request.user.level_label }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="acc-profile-stats">
+      <div><strong>🪙 {{ request.user.coins }}</strong><span>Tanga</span></div>
+      <div><strong>{{ attempts_count }}</strong><span>Test</span></div>
+      <div><strong>{{ request.user.joined_at|date:"Y-m-d" }}</strong><span>A’zo bo‘lgan sana</span></div>
+    </div>
+  </section>
+
+  <section class="grid-2 acc-grid">
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Shaxsiy ma’lumotlar</h3>
+          <p class="card-subtitle">Ism, foydalanuvchi nomi va elektron pochta</p>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:profile_edit' %}">
+        {% csrf_token %}
+        {% if form and form.non_field_errors %}
+          <div style="color:#ef4444;font-size:var(--text-xs);margin-bottom:10px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-group">
+          <label class="form-label" for="id_full_name">To‘liq ism-familiya</label>
+          <input class="form-input" id="id_full_name" name="full_name" type="text" value="{% if form %}{{ form.full_name.value|default:'' }}{% else %}{{ request.user.full_name }}{% endif %}" required>
+          {% if form and form.full_name.errors %}<div style="color:#ef4444;font-size:var(--text-xs);margin-top:4px;">{{ form.full_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_handle">Foydalanuvchi nomi</label>
+            <input class="form-input" id="id_handle" name="handle" type="text" value="{% if form %}{{ form.handle.value|default:'' }}{% else %}{{ request.user.handle|default:'' }}{% endif %}" placeholder="@ism_familiya">
+            {% if form and form.handle.errors %}<div style="color:#ef4444;font-size:var(--text-xs);margin-top:4px;">{{ form.handle.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_email">Elektron pochta</label>
+            <input class="form-input" id="id_email" name="email" type="email" value="{% if form %}{{ form.email.value|default:'' }}{% else %}{{ request.user.email|default:'' }}{% endif %}">
+            {% if form and form.email.errors %}<div style="color:#ef4444;font-size:var(--text-xs);margin-top:4px;">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Saqlash</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Hisob ma’lumotlari</h3>
+          <p class="card-subtitle">Asosiy hisob parametrlari</p>
+        </div>
+      </div>
+      <div class="list-stack">
+        <div class="list-item"><div><div class="list-item-title">Username</div><div class="list-item-meta">{{ request.user.username }}</div></div></div>
+        <div class="list-item"><div><div class="list-item-title">Telefon</div><div class="list-item-meta">{{ request.user.phone|default:"Kiritilmagan" }}</div></div></div>
+        <div class="list-item"><div><div class="list-item-title">Telegram</div><div class="list-item-meta">{% if request.user.telegram_id %}{% if request.user.telegram_username %}@{{ request.user.telegram_username }} • {% endif %}ID: {{ request.user.telegram_id }}{% else %}Ulanmagan{% endif %}</div></div></div>
+        <div class="list-item"><div><div class="list-item-title">Holat</div><div class="list-item-meta">{{ request.user.get_status_display }}</div></div></div>
+      </div>
+      <div style="margin-top:14px;">
+        <a class="btn btn-outline btn-sm" href="{% url 'accounts:password_change' %}">Parolni o‘zgartirish</a>
+      </div>
+    </article>
+  </section>
+  <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:16px;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline btn-sm">Chiqish</button>
+  </form>
+</div>
+{% endblock %}
+

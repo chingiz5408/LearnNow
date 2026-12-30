@@ -1,0 +1,76 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish — LearnNow</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=1">
+</head>
+<body>
+  <main class="auth-shell">
+    <a href="{% url 'home' %}" class="auth-brand">
+      <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow Logo">
+      <div class="auth-brand-text">
+        <span class="auth-brand-name"><span class="accent">Learn</span>Now</span>
+        <span class="auth-brand-tagline">Xorijiy Tillar • Online Imtihonlar</span>
+      </div>
+    </a>
+
+    <section class="auth-card">
+      <div class="auth-header">
+        <h1 class="auth-title">Kirish</h1>
+        <p class="auth-subtitle">Hisobingizga kiring va imtihonlarga tayyorgarlikni davom ettiring</p>
+      </div>
+
+      {% if messages %}
+        <div class="auth-messages">
+          {% for message in messages %}
+            <div class="auth-msg {% if 'error' in message.tags %}error{% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if request.GET.next or request.POST.next %}
+          <input type="hidden" name="next" value="{{ request.GET.next|default:request.POST.next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="auth-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="field-errors">{{ form.username.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Parol</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div class="field-errors">{{ form.password.errors }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="auth-submit-btn">Kirish →</button>
+      </form>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+        <a href="{% url 'accounts:google_login' %}" style="width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid rgba(148,163,184,0.45);background:rgba(255,255,255,0.92);color:#0f172a;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 16px rgba(15,23,42,0.06);">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          <span>Google orqali kirish</span>
+        </a>
+        <a href="{% url 'accounts:telegram_app' %}" style="width:100%;padding:12px 16px;border-radius:14px;border:1px solid rgba(56,189,248,0.65);background:linear-gradient(135deg,#29A8EA 0%,#1D86C4 100%);color:#ffffff;font-size:14px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 20px rgba(29,134,196,0.22);">
+          ✈️ Telegram orqali kirish
+        </a>
+      </div>
+
+      <div class="auth-footer">
+        Hisobingiz yo‘qmi? <a href="{% url 'accounts:register' %}">Ro‘yxatdan o‘tish</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,339 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <a href="{% url 'admin_panel:exams' %}" class="ap-btn ap-btn-outline ap-btn-sm">← Testlar</a>
+    <span class="ap-badge {% if exam.is_active %}green{% else %}amber{% endif %}">
+      {% if exam.is_active %}✓ Tasdiqlangan (Faol){% else %}⏳ Tasdiqlash kutilmoqda{% endif %}
+    </span>
+    <span class="ap-badge blue">{{ sections|length }} bo‘lim • {{ total_questions }} savol</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <form method="post" action="{% url 'admin_panel:exam_try' exam.slug %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">▶ Sinab ko‘rish (Bepul)</button>
+    </form>
+    <form method="post" action="{% url 'admin_panel:exam_update' exam.slug %}" style="margin:0;">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      {% if exam.is_active %}
+        <input type="hidden" name="action" value="unpublish">
+        <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">⏸ Yopish (Qoralama)</button>
+      {% else %}
+        <input type="hidden" name="action" value="approve">
+        <button type="submit" class="ap-btn ap-btn-emerald ap-btn-sm">✅ Tasdiqlash va ochish</button>
+      {% endif %}
+    </form>
+    <form method="post" action="{% url 'admin_panel:exam_delete' exam.slug %}" onsubmit="return confirm('Imtihon va uning barcha bo‘lim/savollarini butunlay o‘chirasizmi?');" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm">O‘chirish</button>
+    </form>
+  </div>
+</div>
+
+<!-- QA TEKSHIRUV HOLATI -->
+{% if qa.issues or qa.warnings %}
+  <div class="ap-msg {% if qa.issues %}error{% else %}warning{% endif %}" style="flex-direction:column;align-items:flex-start;gap:4px;">
+    <strong>{% if qa.issues %}⚠️ QA Tekshiruvda {{ qa.issues|length }} ta xato topildi:{% else %}ℹ️ QA Ogohlantirishlar:{% endif %}</strong>
+    {% for err in qa.issues %}<div style="font-size:12.5px;font-weight:500;">• {{ err }}</div>{% endfor %}
+    {% for w in qa.warnings %}<div style="font-size:12.5px;font-weight:500;">• {{ w }}</div>{% endfor %}
+  </div>
+{% else %}
+  <div class="ap-msg" style="padding:9px 14px;">
+    <span>✅ QA Tekshiruv: barcha bo‘limlar va savollar to‘g‘ri tuzilgan — test sinashga va nashr qilishga tayyor!</span>
+  </div>
+{% endif %}
+
+<!-- 1. IMTIHON ASOSIY SOZLAMALARI -->
+<section class="ap-card">
+  <form method="post" action="{% url 'admin_panel:exam_update' exam.slug %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="meta">
+    <input type="hidden" name="next" value="{{ request.path }}">
+
+    <div class="ap-row-3">
+      <div class="ap-field" style="grid-column:span 2;">
+        <label class="ap-label">Imtihon nomi</label>
+        <input class="ap-input" name="title" value="{{ exam.title }}" style="width:100%;" required>
+      </div>
+      <div class="ap-field">
+        <label class="ap-label">Daraja kodi</label>
+        <input class="ap-input" name="level_code" value="{{ exam.level_code }}" placeholder="B1-C1" style="width:100%;">
+      </div>
+    </div>
+
+    <div class="ap-row-2">
+      <div class="ap-field">
+        <label class="ap-label">Vaqt (daqiqa)</label>
+        <input class="ap-input" name="duration_minutes" type="number" value="{{ exam.duration_minutes|default:60 }}" style="width:100%;">
+      </div>
+      <div class="ap-field" style="display:flex;align-items:flex-end;justify-content:flex-end;">
+        <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">Sozlamalarni saqlash</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- 2. MAVJUD BO'LIMLAR (PARTS) VA SAVOLLAR -->
+{% for sec in sections %}
+  <section class="builder-sec">
+    <div class="builder-sec-head">
+      <div>
+        <strong style="font-size:14.5px;">Part {{ sec.obj.order_no }}: {{ sec.obj.title }}</strong>
+        <span class="ap-badge blue" style="margin-left:8px;">{{ sec.obj.get_skill_display }}</span>
+        <span class="ap-badge gray" style="margin-left:4px;">{{ sec.questions|length }} savol</span>
+        {% if sec.obj.duration_minutes %}<span style="font-size:12px;color:#64748B;margin-left:6px;">⏱ {{ sec.obj.duration_minutes }} daq</span>{% endif %}
+      </div>
+      <form method="post" action="{% url 'admin_panel:section_delete' sec.obj.id %}" onsubmit="return confirm('Bo‘lim va barcha savollarini o‘chirasizmi?');" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm">O‘chirish</button>
+      </form>
+    </div>
+
+    <div class="builder-sec-body">
+      {% if sec.obj.instructions %}
+        <div style="font-size:12.5px;color:#475569;margin-bottom:10px;"><strong>Ko‘rsatma:</strong> {{ sec.obj.instructions }}</div>
+      {% endif %}
+      {% if sec.passage %}
+        <div style="padding:10px 12px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;color:#334155;margin-bottom:12px;max-height:140px;overflow-y:auto;white-space:pre-line;">{{ sec.passage|truncatechars:600 }}</div>
+      {% endif %}
+      {% if sec.audio_url %}
+        <div style="font-size:12px;color:#047857;margin-bottom:12px;">🎧 Audio: <code>{{ sec.audio_url }}</code></div>
+      {% endif %}
+
+      <!-- Bo'limni tahrirlash (Passage / Audio / Sarlavha) -->
+      <details style="margin-bottom:12px;border:1px solid #E2E8F0;border-radius:9px;padding:10px 13px;background:#FFFFFF;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#334155;">✏️ Bo‘limni tahrirlash (matn / audio / sarlavha)</summary>
+        <form method="post" action="{% url 'admin_panel:section_add' exam.slug %}" enctype="multipart/form-data" style="margin-top:12px;">
+          {% csrf_token %}
+          <input type="hidden" name="section_id" value="{{ sec.obj.id }}">
+          <input type="hidden" name="order_no" value="{{ sec.obj.order_no }}">
+          <div class="ap-row-3">
+            <div class="ap-field" style="grid-column:span 2;">
+              <label class="ap-label">Sarlavha</label>
+              <input class="ap-input" name="title" value="{{ sec.obj.title }}" style="width:100%;" required>
+            </div>
+            <div class="ap-field">
+              <label class="ap-label">Ko‘nikma</label>
+              <select class="ap-select" name="skill" style="width:100%;">
+                {% for val, label in skills %}
+                  <option value="{{ val }}" {% if val == sec.obj.skill %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="ap-field">
+            <label class="ap-label">Ko‘rsatma</label>
+            <input class="ap-input" name="instructions" value="{{ sec.obj.instructions }}" style="width:100%;">
+          </div>
+          <div class="ap-field">
+            <label class="ap-label">Matn / Passage</label>
+            <textarea class="ap-textarea" name="passage" rows="4" style="width:100%;">{{ sec.passage }}</textarea>
+          </div>
+          <div class="ap-row-2">
+            <div class="ap-field">
+              <label class="ap-label">Audio URL</label>
+              <input class="ap-input" name="audio_url" value="{{ sec.audio_url }}" placeholder="/media/listening/..." style="width:100%;">
+            </div>
+            <div class="ap-field">
+              <label class="ap-label">Yoki yangi Audio fayl yuklash (MP3/WAV)</label>
+              <input class="ap-input" name="audio_file" type="file" accept="audio/*" style="width:100%;padding:5px;">
+            </div>
+          </div>
+          <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">O‘zgarishlarni saqlash</button>
+        </form>
+      </details>
+
+      <!-- Savollar ro'yxati -->
+      {% for q in sec.questions %}
+        <div class="builder-q-item">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+              <strong>Q{{ q.order_no }}.</strong>
+              <span class="ap-badge gray">{{ q.get_q_type_display }}</span>
+              <span style="font-size:11.5px;color:#64748B;">{{ q.points }} ball</span>
+              {% if q.payload_json.answer %}
+                <span class="ap-badge green">Javob: {{ q.payload_json.answer }}</span>
+              {% endif %}
+            </div>
+            <div style="font-size:13px;color:#0F172A;">{{ q.prompt }}</div>
+            {% if q.payload_json.options %}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:#475569;">
+                {% for opt in q.payload_json.options %}
+                  <span style="padding:2px 7px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;">{{ opt }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          <form method="post" action="{% url 'admin_panel:question_delete' q.id %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" title="O‘chirish">✕</button>
+          </form>
+        </div>
+      {% empty %}
+        <p style="font-size:12.5px;color:#64748B;margin:0 0 12px;">Bu bo‘limda hali savollar yo‘q.</p>
+      {% endfor %}
+
+      <!-- Yangi savol qo'shish (collapsible details) -->
+      <details style="margin-top:12px;border:1px dashed #CBD5E1;border-radius:10px;padding:12px 14px;background:#F8FAFC;">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#059669;">+ Savol qo‘shish (Q{{ sec.next_q_no }})</summary>
+        <form method="post" action="{% url 'admin_panel:question_add' sec.obj.id %}" style="margin-top:12px;" class="q-builder-form">
+          {% csrf_token %}
+          <div class="ap-row-3">
+            <div class="ap-field">
+              <label class="ap-label">Savol raqami</label>
+              <input class="ap-input" name="order_no" type="number" value="{{ sec.next_q_no }}" style="width:100%;" required>
+            </div>
+            <div class="ap-field">
+              <label class="ap-label">Savol turi</label>
+              <select class="ap-select q-type-sel" name="q_type" style="width:100%;">
+                <option value="mcq">Multiple Choice (A/B/C/D)</option>
+                <option value="gap_fill">Gap Fill / Qisqa javob</option>
+                <option value="writing">Writing topshirig‘i (AI)</option>
+                <option value="speaking_prompt">Speaking savoli (AI)</option>
+              </select>
+            </div>
+            <div class="ap-field">
+              <label class="ap-label">Ball</label>
+              <input class="ap-input" name="points" type="number" step="0.5" value="1" style="width:100%;">
+            </div>
+          </div>
+
+          <div class="ap-field">
+            <label class="ap-label">Savol matni *</label>
+            <textarea class="ap-textarea" name="prompt" rows="2" style="width:100%;" placeholder="Savol matnini kiriting..." required></textarea>
+          </div>
+
+          <!-- MCQ blok -->
+          <div class="q-box q-box-mcq">
+            <div class="ap-row-2">
+              <div class="ap-field"><input class="ap-input" name="opt_a" placeholder="A varianti" style="width:100%;"></div>
+              <div class="ap-field"><input class="ap-input" name="opt_b" placeholder="B varianti" style="width:100%;"></div>
+              <div class="ap-field"><input class="ap-input" name="opt_c" placeholder="C varianti" style="width:100%;"></div>
+              <div class="ap-field"><input class="ap-input" name="opt_d" placeholder="D varianti" style="width:100%;"></div>
+            </div>
+            <div class="ap-row-2">
+              <div class="ap-field">
+                <label class="ap-label">To‘g‘ri javob</label>
+                <select class="ap-select" name="mcq_answer" style="width:100%;">
+                  <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                </select>
+              </div>
+              <div class="ap-field">
+                <label class="ap-label">Matndagi dalil (Reading yashil highlight uchun, ixtiyoriy)</label>
+                <input class="ap-input" name="evidence" placeholder="Matndan aniq iqtibos..." style="width:100%;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Gap Fill blok -->
+          <div class="q-box q-box-gap_fill" style="display:none;">
+            <div class="ap-field">
+              <label class="ap-label">To‘g‘ri javoblar (vergul bilan ajratib yozing)</label>
+              <input class="ap-input" name="gap_answers" placeholder="Masalan: library, the library" style="width:100%;">
+            </div>
+          </div>
+
+          <!-- Writing blok -->
+          <div class="q-box q-box-writing" style="display:none;">
+            <div class="ap-row-2">
+              <div class="ap-field">
+                <label class="ap-label">Topshiriq nomi</label>
+                <input class="ap-input" name="task_label" value="Writing Task" style="width:100%;">
+              </div>
+              <div class="ap-field">
+                <label class="ap-label">Minimal so‘z soni</label>
+                <input class="ap-input" name="min_words" type="number" value="150" style="width:100%;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Speaking blok -->
+          <div class="q-box q-box-speaking_prompt" style="display:none;">
+            <div class="ap-row-2">
+              <div class="ap-field">
+                <label class="ap-label">Tayyorgarlik vaqti (soniya)</label>
+                <input class="ap-input" name="prep_seconds" type="number" value="30" style="width:100%;">
+              </div>
+              <div class="ap-field">
+                <label class="ap-label">Gapirish vaqti (soniya)</label>
+                <input class="ap-input" name="speak_seconds" type="number" value="60" style="width:100%;">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="ap-btn ap-btn-emerald ap-btn-sm">Savolni saqlash</button>
+        </form>
+      </details>
+    </div>
+  </section>
+{% endfor %}
+
+<!-- 3. YANGI BO'LIM (PART / PASSAGE) QO'SHISH -->
+<section class="ap-card">
+  <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:800;">+ Yangi bo‘lim (Part {{ next_sec_no }}) qo‘shish</h3>
+  <form method="post" action="{% url 'admin_panel:section_add' exam.slug %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="ap-row-3">
+      <div class="ap-field">
+        <label class="ap-label">Tartib raqami</label>
+        <input class="ap-input" name="order_no" type="number" value="{{ next_sec_no }}" style="width:100%;" required>
+      </div>
+      <div class="ap-field">
+        <label class="ap-label">Ko‘nikma</label>
+        <select class="ap-select" name="skill" style="width:100%;">
+          {% for val, label in skills %}
+            <option value="{{ val }}" {% if val == default_skill %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="ap-field">
+        <label class="ap-label">Vaqt (daqiqa, ixtiyoriy)</label>
+        <input class="ap-input" name="duration_minutes" type="number" placeholder="15" style="width:100%;">
+      </div>
+    </div>
+
+    <div class="ap-field">
+      <label class="ap-label">Bo‘lim sarlavhasi *</label>
+      <input class="ap-input" name="title" placeholder="Masalan: Part {{ next_sec_no }}: Reading Passage" style="width:100%;" required>
+    </div>
+
+    <div class="ap-field">
+      <label class="ap-label">Ko‘rsatma (ixtiyoriy)</label>
+      <input class="ap-input" name="instructions" placeholder="Read the text and choose the correct answer..." style="width:100%;">
+    </div>
+
+    <div class="ap-field">
+      <label class="ap-label">Matn / Passage (Reading uchun, ixtiyoriy)</label>
+      <textarea class="ap-textarea" name="passage" rows="4" style="width:100%;" placeholder="Reading matnini shu yerga joylang..."></textarea>
+    </div>
+
+    <div class="ap-row-2">
+      <div class="ap-field">
+        <label class="ap-label">Audio URL (Listening uchun, ixtiyoriy)</label>
+        <input class="ap-input" name="audio_url" placeholder="/media/audio/part1.mp3 yoki https://..." style="width:100%;">
+      </div>
+      <div class="ap-field">
+        <label class="ap-label">Yoki Audio fayl yuklash (MP3/WAV)</label>
+        <input class="ap-input" name="audio_file" type="file" accept="audio/*" style="width:100%;padding:5px;">
+      </div>
+    </div>
+
+    <button type="submit" class="ap-btn ap-btn-primary">Bo‘limni qo‘shish</button>
+  </form>
+</section>
+
+<script>
+document.querySelectorAll('.q-builder-form').forEach(function (form) {
+  var sel = form.querySelector('.q-type-sel');
+  if (!sel) return;
+  function sync() {
+    form.querySelectorAll('.q-box').forEach(function (box) { box.style.display = 'none'; });
+    var target = form.querySelector('.q-box-' + sel.value);
+    if (target) target.style.display = 'block';
+  }
+  sel.addEventListener('change', sync);
+  sync();
+});
+</script>
+{% endblock %}

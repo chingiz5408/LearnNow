@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tariflar va tangalar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/billing.css' %}?v=2">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="billing-wrap">
+  <!-- 1. BALANS VA SARLAVHA -->
+  <section class="card billing-hero">
+    <div>
+      <span class="billing-hero-kicker">🪙 Hisob-kitob va tarif rejalari</span>
+      <h1>Tangalar sotib olish</h1>
+      <p>
+        Imtihonlar, AI Writing/Speaking tahlili va Full Mock sinovlari uchun tangalar paketini tanlang.
+        Yangi hisob ochilganda barcha foydalanuvchilarga <strong>100 ta bepul tanga</strong> beriladi.
+      </p>
+    </div>
+
+    {% if request.user.is_authenticated %}
+      <div class="billing-balance-pill">
+        <span class="billing-coin-icon" aria-hidden="true">🪙</span>
+        <div>
+          <div class="billing-balance-label">Joriy balansingiz</div>
+          <div class="billing-balance-value">{{ request.user.coins }} tanga</div>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- 2. 3 TA TARIF REJASI -->
+  <section class="tariff-grid">
+    {% for pkg in packages %}
+      <article class="card tariff-card {% if pkg.code == 'start' %}is-starter{% elif pkg.is_popular %}is-popular{% endif %}">
+        {% if pkg.code == 'start' %}
+          <span class="gold-corner-ribbon">Eng tejamkor</span>
+        {% endif %}
+        <div>
+          <div class="tariff-top" {% if pkg.code == 'start' %}style="padding-right:52px;"{% endif %}>
+            <h2 class="tariff-name">{{ pkg.name }}</h2>
+            {% if pkg.badge and pkg.code != 'start' %}
+              <span class="tariff-badge">{{ pkg.badge }}</span>
+            {% endif %}
+          </div>
+
+          <div class="tariff-coins-box">
+            <span class="tariff-coins-num">{{ pkg.coins_formatted }}</span>
+            <span class="tariff-coins-unit">tanga</span>
+          </div>
+
+          <div class="tariff-price-row">
+            <span class="tariff-price">{{ pkg.price_formatted }} so‘m</span>
+            <span class="tariff-unit-price">1 tanga ≈ {{ pkg.uzs_per_coin }} so‘m</span>
+          </div>
+
+          <p class="tariff-desc">{{ pkg.description }}</p>
+
+          <ul class="tariff-features">
+            <li><span class="tariff-check">✓</span> CEFR va IELTS barcha bo‘limlari</li>
+            <li><span class="tariff-check">✓</span> AI Writing &amp; Speaking chuqur tahlili</li>
+            <li><span class="tariff-check">✓</span> Tangalar muddatsiz saqlanadi</li>
+          </ul>
+        </div>
+
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'billing:select_package' pkg.code %}" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="source" value="tariffs">
+            <button type="submit" class="tariff-buy-btn">
+              Sotib olish • {{ pkg.price_formatted }} so‘m
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="tariff-buy-btn" style="text-align:center;text-decoration:none;display:block;">
+            Ro‘yxatdan o‘tish →
+          </a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+
+  <!-- 3. AMALIYOTLAR TARIXI -->
+  {% if request.user.is_authenticated %}
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Tangalar tarixi</h3>
+          <p class="card-subtitle">Bonuslar, xaridlar va sarflangan tangalar</p>
+        </div>
+      </div>
+
+      {% if transactions %}
+        <div class="list-stack">
+          {% for tx in transactions %}
+            <div class="list-item">
+              <div style="min-width:0;flex:1;">
+                <div class="list-item-title">{{ tx.description|default:tx.get_kind_display }}</div>
+                <div class="list-item-meta">{{ tx.created_at|date:"Y-m-d H:i" }} • Balans: {{ tx.balance_after }} tanga</div>
+              </div>
+              <span class="tx-amount {% if tx.amount >= 0 %}positive{% else %}negative{% endif %}">
+                {% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }} tanga
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="margin:0;color:var(--text-muted);font-size:13px;">Hozircha tangalar bo‘yicha amaliyotlar yo‘q.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

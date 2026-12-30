@@ -1,0 +1,99 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<div style="margin-bottom:14px;">
+  <a href="{% url 'admin_panel:articles' %}" class="ap-btn ap-btn-outline ap-btn-sm">← Maqolalar ro‘yxatiga qaytish</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="ap-card" style="max-width:900px;">
+  {% csrf_token %}
+  <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">
+    {% if article %}Maqolani tahrirlash{% else %}Yangi maqola / ma’ruza yaratish{% endif %}
+  </h2>
+  <p style="margin:0 0 18px;font-size:12.5px;color:#64748B;">
+    Xatboshilarni bo‘sh qator (ikki marta Enter) bilan ajrating — kitob o‘qish oynasida chiroyli paragraflar hosil bo‘ladi.
+  </p>
+
+  <div style="display:grid;gap:14px;">
+    <div>
+      <label class="ap-label">Sarlavha *</label>
+      <input type="text" name="title" class="ap-input" value="{{ article.title|default:'' }}" placeholder="Masalan: How Artificial Intelligence Is Reshaping Education" required>
+    </div>
+
+    <div>
+      <label class="ap-label">Qisqa tavsif (subtitle)</label>
+      <input type="text" name="subtitle" class="ap-input" value="{{ article.subtitle|default:'' }}" placeholder="Maqola mazmuni haqida 1 jumla...">
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:12px;">
+      <div>
+        <label class="ap-label">Til</label>
+        <select name="language" class="ap-input">
+          {% for code, lbl in lang_choices %}
+            <option value="{{ code }}" {% if article and article.language == code %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="ap-label">Mavzu</label>
+        <select name="topic" class="ap-input">
+          {% for code, lbl in topic_choices %}
+            <option value="{{ code }}" {% if article and article.topic == code %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="ap-label">Turi</label>
+        <select name="kind" class="ap-input">
+          {% for code, lbl in kind_choices %}
+            <option value="{{ code }}" {% if article and article.kind == code %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="ap-label">Daraja &amp; Vaqt</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" name="level_code" class="ap-input" value="{{ article.level_code|default:'B1' }}" placeholder="B2" style="width:72px;">
+          <input type="number" name="reading_minutes" class="ap-input" value="{{ article.reading_minutes|default:5 }}" min="1" max="60" title="O‘qish vaqti (daq)">
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <label class="ap-label">Muqova rasmi URL (ixtiyoriy)</label>
+        <input type="url" name="cover_image_url" class="ap-input" value="{{ article.cover_image_url|default:'' }}" placeholder="https://images.unsplash.com/...">
+      </div>
+      <div>
+        <label class="ap-label">Yoki kompyuterdan rasm yuklash</label>
+        <input type="file" name="cover_file" accept="image/*" class="ap-input" style="padding:6px;">
+      </div>
+    </div>
+
+    {% if article and article.cover_image_url %}
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="{{ article.cover_image_url }}" alt="{{ article.title }}" style="width:120px;height:70px;border-radius:10px;object-fit:cover;">
+        <label style="font-size:12.5px;color:#DC2626;cursor:pointer;">
+          <input type="checkbox" name="clear_cover" value="1"> Joriy rasmni olib tashlash
+        </label>
+      </div>
+    {% endif %}
+
+    <div>
+      <label class="ap-label">Asosiy matn *</label>
+      <textarea name="body" rows="14" class="ap-input" style="line-height:1.7;resize:vertical;" placeholder="Maqola matnini shu yerga kiriting..." required>{{ article.body|default:'' }}</textarea>
+    </div>
+
+    <label style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer;">
+      <input type="checkbox" name="is_active" {% if not article or article.is_active %}checked{% endif %}>
+      <span>O‘quvchilarga darhol ko‘rinsin (Faol)</span>
+    </label>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:10px;border-top:1px solid #E2E8F0;">
+      <a href="{% url 'admin_panel:articles' %}" class="ap-btn ap-btn-outline">Bekor qilish</a>
+      <button type="submit" class="ap-btn ap-btn-emerald">
+        {% if article %}O‘zgarishlarni saqlash{% else %}Maqolani yaratish{% endif %}
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

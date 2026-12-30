@@ -1,0 +1,34 @@
+﻿{% extends "base.html" %}
+{% block title %}Boshlash{% endblock %}
+{% block page_scripts %}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">{{ exam.title }}</h3>
+      <p class="card-subtitle">Testni boshlashdan oldin tayyorligingizni tekshiring.</p>
+    </div>
+  </div>
+  <p style="margin-bottom:12px;">Boshlaganingizdan so‘ng urinish yaratiladi.</p>
+  {% if exam.coin_price > 0 %}
+    <div style="padding:12px 14px;border-radius:12px;background:rgba(251,191,36,0.14);border:1px solid rgba(245,158,11,0.40);margin-bottom:12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span>Imtihon narxi: <strong>🪙 {{ exam.coin_price }} tanga</strong></span>
+      <span>Balansingiz: <strong>🪙 {{ request.user.coins }} tanga</strong></span>
+    </div>
+    <p style="margin:0 0 16px;font-size:12.5px;color:#b45309;font-weight:600;">
+      ⚠️ Diqqat: imtihon boshlanganda tanga hisobingizdan darhol yechiladi va oxirigacha yakunlamasdan chiqib ketsangiz ham qaytarilmaydi.
+    </p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if exam.coin_price > 0 and request.user.coins < exam.coin_price %}
+      <a class="btn btn-primary" href="{% url 'billing:tariffs' %}">Tanga sotib olish (balans yetarli emas) →</a>
+    {% else %}
+      <button type="submit" class="btn btn-primary">
+        Urinishni boshlash{% if exam.coin_price > 0 %} (🪙 {{ exam.coin_price }} tanga){% endif %}
+      </button>
+    {% endif %}
+    <a class="btn btn-outline" href="{% url 'exams:detail' exam.slug %}">Bekor qilish</a>
+  </form>
+</div>
+{% endblock %}

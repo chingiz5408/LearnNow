@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ attempt.exam_title_snapshot }}{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/speaking.css' %}?v=1">
+<style>
+  body.cefr-spk-body {
+    overflow: hidden;
+  }
+  .cefr-spk-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--bg-page, #f5f2eb);
+    overflow-y: auto;
+  }
+  .cefr-spk-viewport .cefr-exam-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-submit-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3500;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .exam-submit-overlay.is-visible {
+    display: flex;
+  }
+  .exam-submit-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+  .exam-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #174D3A;
+    border-radius: 50%;
+    margin: 0 auto 16px auto;
+    animation: examSpin 0.85s linear infinite;
+  }
+  @keyframes examSpin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cefr-spk-viewport" id="cefr-spk-mount"></div>
+
+<!-- Yashirin Django form (barcha yozilgan audio fayllar shu orqali yuboriladi) -->
+<form method="post" enctype="multipart/form-data" id="cefr-spk-form" style="display:none;">
+  {% csrf_token %}
+  {% for q in questions %}
+    <input type="file" name="q_{{ q.id }}_audio" id="spk_file_{{ q.id }}" accept="audio/*">
+  {% endfor %}
+</form>
+
+<!-- AI tekshiruv loader oynasi -->
+<div class="exam-submit-overlay" id="cefr-spk-loader" aria-live="polite">
+  <div class="exam-submit-modal">
+    <div class="exam-spinner"></div>
+    <h3 style="margin:0 0 8px 0;font-size:18px;color:#0f172a;">Nutqingiz AI tomonidan tahlil qilinmoqda...</h3>
+    <p style="margin:0;font-size:13px;color:#475569;line-height:1.55;">
+      Barcha audio yozuvlaringiz matnga aylantirilib, xatolar va kuchli iboralar aniqlanmoqda. Iltimos, sahifani yopmang.
+    </p>
+  </div>
+</div>
+
+{{ speaking_steps|json_script:"speaking-steps-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  'use strict';
+  document.body.classList.add('cefr-spk-body');
+
+  var mount = document.getElementById('cefr-spk-mount');
+  var formEl = document.getElementById('cefr-spk-form');
+  var loaderEl = document.getElementById('cefr-spk-loader');
+  var steps = JSON.parse(document.getElementById('speaking-steps-data').textContent || '[]');
+  var exitUrl = "{% if attempt.exam and attempt.exam.exam_family != 'other' %}{% url 'exams:library' attempt.exam.exam_family %}{% else %}{% url 'exams:hub' %}{% endif %}";
+  var examTitle = "{{ attempt.exam_title_snapshot|escapejs }}";
+
+  var partsOrder = [];
+  steps.forEach(function (s) {
+    if (partsOrder.indexOf(s.part) === -1) partsOrder.push(s.part);
+  });
+
+  var stepIndex = 0;
+  var phase = 'listen'; // 'listen' | 'prepare' | 'speak'
+  var phaseTotalSec = 0;
+  var phaseLeftSec = 0;
+  var timerId = null;
+  var listenTimeoutId = null;
+  var lastSavedNote = '';
+  var savedCount = 0;
+
+  var mediaRecorder = null;
+  var mediaStream = null;
+  var audioChunks = [];
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatTimer(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    return m + ':' + String(rem).padStart(2, '0');
+  }
+
+  function playBeep(freq, durMs) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (durMs || 190) / 1000);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (durMs || 190) / 1000);
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, (durMs || 190) + 120);
+    } catch (e) {}
+  }
+
+  function stopTTS() {
+    if (listenTimeoutId) {
+      clearTimeout(listenTimeoutId);
+      listenTimeoutId = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function stopMicStream() {
+    if (mediaStream) {
+      try { mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      mediaStream = null;
+    }
+    mediaRecorder = null;
+  }
+
+  function cleanupAll() {
+    stopTTS();
+    stopTimer();
+    stopMicStream();
+  }
+
+  function getRingColor() {
+    if (phase === 'listen') return '#174D3A';
+    if (phaseTotalSec > 5 && phaseLeftSec > 0 && phaseLeftSec <= 5) return '#EAB308';
+    return '#174D3A';
+  }
+
+  function updateRingDOM() {
+    var timeEl = document.getElementById('cefr-ring-time');
+    var ringColor = getRingColor();
+    var isWarn = phase !== 'listen' && phaseTotalSec > 5 && phaseLeftSec > 0 && phaseLeftSec <= 5;
+    if (timeEl) {
+      timeEl.textContent = phase === 'listen' ? '--' : formatTimer(phaseLeftSec);
+      timeEl.style.color = isWarn ? '#CA8A04' : '#111827';
+    }
+    var circle = document.getElementById('cefr-ring-progress');
+    if (circle && phaseTotalSec > 0) {
+      var r = 74;
+      var circ = 2 * Math.PI * r;
+      var frac = Math.max(0, Math.min(1, phaseLeftSec / phaseTotalSec));
+      circle.style.strokeDashoffset = String(circ * (1 - frac));
+      circle.setAttribute('stroke', ringColor);
+    }
+  }
+
+  function submitSpeakingExam() {
+    cleanupAll();
+    if (loaderEl) loaderEl.classList.add('is-visible');
+    if (formEl) formEl.submit();
+  }
+
+  function startListenPhase(step) {
+    stopTTS();
+    stopTimer();
+    phase = 'listen';
+    phaseTotalSec = 0;
+    phaseLeftSec = 0;
+    renderStage();
+
+    var textToRead = step.ttsText || step.prompt || '';
+    if ('speechSynthesis' in window && textToRead) {
+      var utter = new SpeechSynthesisUtterance(textToRead);
+      utter.lang = 'en-US';
+      utter.rate = 0.95;
+      var advanced = false;
+      function goNext() {
+        if (advanced || phase !== 'listen') return;
+        advanced = true;
+        startPreparePhase(step);
+      }
+      utter.onend = goNext;
+      utter.onerror = goNext;
+      window.speechSynthesis.speak(utter);
+      // Xavfsizlik taymeri (agar brauzer autoplay bloklasa)
+      listenTimeoutId = setTimeout(goNext, Math.min(18000, Math.max(4000, textToRead.length * 75)));
+    } else {
+      listenTimeoutId = setTimeout(function () { startPreparePhase(step); }, 1800);
+    }
+  }
+
+  function startPreparePhase(step) {
+    stopTTS();
+    stopTimer();
+    phase = 'prepare';
+    phaseTotalSec = step.prepSec || 5;
+    phaseLeftSec = phaseTotalSec;
+    renderStage();
+
+    timerId = setInterval(function () {
+      phaseLeftSec -= 1;
+      updateRingDOM();
+      if (phaseLeftSec <= 0) {
+        stopTimer();
+        startSpeakPhase(step);
+      }
+    }, 1000);
+  }
+
+  function startSpeakPhase(step) {
+    stopTTS();
+    stopTimer();
+    phase = 'speak';
+    phaseTotalSec = step.speakSec || 30;
+    phaseLeftSec = phaseTotalSec;
+    audioChunks = [];
+    playBeep(880, 190);
+    renderStage();
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        if (phase !== 'speak') {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+        mediaStream = stream;
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.start();
+      }).catch(function () {
+        var noteEl = document.getElementById('cefr-mic-warning');
+        if (noteEl) noteEl.textContent = 'Mikrofonga ruxsat berilmadi — brauzer sozlamasidan ruxsat bering.';
+      });
+    }
+
+    timerId = setInterval(function () {
+      phaseLeftSec -= 1;
+      updateRingDOM();
+      if (phaseLeftSec <= 0) {
+        completeSpeakPhase(step);
+      }
+    }, 1000);
+  }
+
+  function attachBlobToFileInput(questionId, blob) {
+    var input = document.getElementById('spk_file_' + questionId);
+    if (!input || !blob || !blob.size) return;
+    try {
+      var file = new File([blob], 'speaking_' + questionId + '.webm', { type: blob.type || 'audio/webm' });
+      var dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      savedCount += 1;
+    } catch (e) {}
+  }
+
+  function completeSpeakPhase(step) {
+    stopTimer();
+    playBeep(620, 160);
+
+    function finalizeAndAdvance(blob) {
+      if (blob && blob.size > 0) {
+        attachBlobToFileInput(step.questionId, blob);
+        lastSavedNote = 'Part ' + step.part + ' (' + step.qNum + '/' + step.qTotal + ') javobi saqlandi ✓';
+      }
+      stopMicStream();
+      stepIndex += 1;
+      if (stepIndex >= steps.length) {
+        submitSpeakingExam();
+      } else {
+        startListenPhase(steps[stepIndex]);
+      }
+    }
+
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      var rec = mediaRecorder;
+      rec.onstop = function () {
+        var blob = new Blob(audioChunks, { type: rec.mimeType || 'audio/webm' });
+        finalizeAndAdvance(blob);
+      };
+      try { rec.stop(); } catch (e) { finalizeAndAdvance(null); }
+    } else {
+      finalizeAndAdvance(null);
+    }
+  }
+
+  function renderStage() {
+    var step = steps[stepIndex];
+    if (!step) return;
+
+    var currentPartIdx = partsOrder.indexOf(step.part);
+    var overallPct = Math.round(((stepIndex + 1) / steps.length) * 100);
+
+    var r = 74;
+    var circ = 2 * Math.PI * r;
+    var frac = phaseTotalSec > 0 ? Math.max(0, Math.min(1, phaseLeftSec / phaseTotalSec)) : 0;
+    var dashOffset = phase === 'listen' ? circ : circ * (1 - frac);
+    var ringColor = getRingColor();
+    var isWarn = phase !== 'listen' && phaseTotalSec > 5 && phaseLeftSec > 0 && phaseLeftSec <= 5;
+    var listenDone = phase === 'prepare' || phase === 'speak';
+
+    var leftHtml = '<div class="cefr-eyebrow">' + esc(step.eyebrow) + '</div>';
+
+    if (step.photos && step.photos.length >= 2) {
+      leftHtml += '<div class="cefr-two-photos">';
+      step.photos.forEach(function (src, i) {
+        leftHtml += '<img src="' + esc(src) + '" alt="Picture ' + (i + 1) + '" class="cefr-photo-img">';
+      });
+      leftHtml += '</div>';
+      leftHtml += '<h1 class="cefr-serif-title" style="margin-top:18px;">' + esc(step.prompt) + '</h1>';
+    } else if (step.photos && step.photos.length === 1) {
+      leftHtml += '<div class="cefr-single-photo-wrap"><img src="' + esc(step.photos[0]) + '" alt="Part Photo" class="cefr-single-photo-img"></div>';
+      var lines = String(step.prompt || '').split('\n').filter(Boolean);
+      leftHtml += '<div class="cefr-part2-qs">';
+      lines.forEach(function (line) {
+        leftHtml += '<div class="cefr-serif-q">' + esc(line) + '</div>';
+      });
+      leftHtml += '</div>';
+    } else if (step.bullets && step.bullets.length) {
+      leftHtml += '<h1 class="cefr-serif-title" style="margin-bottom:14px;">' + esc(step.cueCardTopic || step.prompt) + '</h1>';
+      leftHtml += '<div class="card" style="padding:14px 16px;background:#faf8f3;border:1px solid #e7e1d3;margin-bottom:14px;">';
+      leftHtml += '<div style="font-size:12px;font-weight:800;color:#78716C;margin-bottom:8px;text-transform:uppercase;">You should say:</div>';
+      leftHtml += '<ul style="margin:0 0 0 18px;line-height:1.65;font-size:15px;">';
+      step.bullets.forEach(function (b) { leftHtml += '<li>' + esc(b) + '</li>'; });
+      leftHtml += '</ul></div>';
+      leftHtml += '<label style="display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px;">📝 Qoralama daftarchasi (tayyorlanish uchun):</label>';
+      leftHtml += '<textarea class="form-input" rows="4" placeholder="Asosiy fikrlaringizni qisqacha yozib oling..." style="resize:vertical;"></textarea>';
+    } else if (step.forPoints && step.forPoints.length) {
+      leftHtml += '<h1 class="cefr-serif-title" style="margin-bottom:20px;">' + esc(step.debateTopic || step.prompt) + '</h1>';
+      leftHtml += '<div class="cefr-debate-table-wrap"><table class="cefr-debate-table"><thead><tr><th>FOR</th><th>AGAINST</th></tr></thead><tbody>';
+      var rows = Math.max(step.forPoints.length, (step.againstPoints || []).length);
+      for (var i = 0; i < rows; i++) {
+        leftHtml += '<tr><td>' + esc(step.forPoints[i] || '') + '</td><td>' + esc((step.againstPoints || [])[i] || '') + '</td></tr>';
+      }
+      leftHtml += '</tbody></table></div>';
+    } else {
+      leftHtml += '<h1 class="cefr-serif-title">' + esc(step.prompt) + '</h1>';
+    }
+
+    var partPillsHtml = partsOrder.map(function (p, idx) {
+      var isDone = idx < currentPartIdx;
+      var isAct = idx === currentPartIdx;
+      var label = p;
+      if (isDone) label = p + ' ✓';
+      else if (isAct && step.qTotal > 1) label = p + ' <small>' + step.qNum + '/' + step.qTotal + '</small>';
+      return '<span class="cefr-part-pill ' + (isDone ? 'done' : isAct ? 'active' : '') + '">' + label + '</span>';
+    }).join('');
+
+    var isLastStep = (stepIndex === steps.length - 1);
+    var actionBtnHtml = '';
+    if (phase === 'listen') {
+      actionBtnHtml = '<button type="button" class="btn btn-outline btn-sm" id="cefr-skip-phase-btn">Tayyorlanishga o‘tish →</button>';
+    } else if (phase === 'prepare') {
+      actionBtnHtml = '<button type="button" class="btn btn-primary btn-sm" id="cefr-skip-phase-btn">🎤 Hozir gapirishni boshlash →</button>';
+    } else {
+      actionBtnHtml = '<button type="button" class="btn btn-accent btn-sm" id="cefr-skip-phase-btn">' +
+        (isLastStep ? '✓ Yakunlash va AI tahlilga yuborish' : '✓ Javobni yakunlash va keyingisi →') +
+        '</button>';
+    }
+
+    mount.innerHTML =
+      '<section class="cefr-exam-shell">' +
+        '<header class="cefr-exam-header">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<a href="' + exitUrl + '" class="cefr-circle-btn" id="cefr-exit-btn" title="Chiqish" style="text-decoration:none;">←</a>' +
+            '<div>' +
+              '<div style="font-size:10.5px;font-weight:800;letter-spacing:0.08em;color:#78716C;text-transform:uppercase;">SPEAKING • PART ' + esc(step.part) + '</div>' +
+              '<div style="font-size:15px;font-weight:800;color:#111827;">' + esc(examTitle) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cefr-part-pills">' + partPillsHtml + '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<span class="cefr-q-counter">' + (stepIndex + 1) + ' / ' + steps.length + '</span>' +
+            (savedCount > 0 ? '<button type="button" class="btn btn-primary btn-sm" id="cefr-finish-early-btn">Yakunlash</button>' : '') +
+            '<button type="button" class="cefr-circle-btn" id="cefr-fullscreen-btn" title="To‘liq ekran">⛶</button>' +
+          '</div>' +
+          '<div class="cefr-header-progress"><span style="width:' + overallPct + '%;"></span></div>' +
+        '</header>' +
+
+        '<div class="cefr-stage-grid">' +
+          '<article class="cefr-left-card">' + leftHtml + '</article>' +
+          '<aside class="cefr-right-card">' +
+            '<div class="cefr-phase-pills">' +
+              '<span class="cefr-phase-pill ' + (phase === 'listen' ? 'active' : listenDone ? 'done' : '') + '">' + (listenDone ? '✓ ' : '') + 'Tinglang</span>' +
+              '<span class="cefr-phase-pill ' + (phase === 'prepare' ? 'active' : phase === 'speak' ? 'done' : '') + '">' + (phase === 'speak' ? '✓ ' : '') + 'Tayyorlaning</span>' +
+              '<span class="cefr-phase-pill ' + (phase === 'speak' ? 'active speaking' : '') + '">Gapiring</span>' +
+            '</div>' +
+
+            '<div class="cefr-ring-wrap">' +
+              '<svg width="176" height="176" viewBox="0 0 176 176">' +
+                '<circle cx="88" cy="88" r="' + r + '" fill="none" stroke="#EAE4D7" stroke-width="9"></circle>' +
+                '<circle id="cefr-ring-progress" cx="88" cy="88" r="' + r + '" fill="none" stroke="' + ringColor + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + dashOffset + '" transform="rotate(-90 88 88)"></circle>' +
+              '</svg>' +
+              '<div class="cefr-ring-center">' +
+                '<strong id="cefr-ring-time" style="color:' + (isWarn ? '#CA8A04' : '#111827') + ';">' + (phase === 'listen' ? '--' : formatTimer(phaseLeftSec)) + '</strong>' +
+                '<span>' + (phase === 'speak' ? '🎤 yozilmoqda' : phase === 'listen' ? '🔊 tinglang' : 'soniya qoldi') + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            '<div id="cefr-mic-warning" style="font-size:12px;color:#dc2626;text-align:center;"></div>' +
+            (lastSavedNote ? '<div class="cefr-saved-note">' + esc(lastSavedNote) + '</div>' : '') +
+
+            '<div style="margin-top:auto;padding-top:18px;width:100%;display:flex;justify-content:center;">' +
+              actionBtnHtml +
+            '</div>' +
+          '</aside>' +
+        '</div>' +
+      '</section>';
+
+    var fsBtn = document.getElementById('cefr-fullscreen-btn');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+    }
+
+    var exitBtn = document.getElementById('cefr-exit-btn');
+    if (exitBtn) {
+      exitBtn.addEventListener('click', function () { cleanupAll(); });
+    }
+
+    var finishEarlyBtn = document.getElementById('cefr-finish-early-btn');
+    if (finishEarlyBtn) {
+      finishEarlyBtn.addEventListener('click', function () { submitSpeakingExam(); });
+    }
+
+    var skipBtn = document.getElementById('cefr-skip-phase-btn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', function () {
+        if (phase === 'listen') {
+          startPreparePhase(step);
+        } else if (phase === 'prepare') {
+          startSpeakPhase(step);
+        } else if (phase === 'speak') {
+          completeSpeakPhase(step);
+        }
+      });
+    }
+  }
+
+  window.addEventListener('beforeunload', cleanupAll);
+
+  function launchSpeaking() {
+    if (steps.length > 0) {
+      startListenPhase(steps[0]);
+    }
+  }
+
+  function enterSpkFullscreen() {
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req && !document.fullscreenElement) {
+      try {
+        var p = req.call(el);
+        if (p && typeof p.catch === 'function') return p;
+      } catch (e) {}
+    }
+    return Promise.resolve();
+  }
+
+  // Speaking boshlanishida to'liq ekranga o'tish va audio/mikrofon ruxsatini ochish
+  (function initSpkFullscreenGate() {
+    if (document.fullscreenElement) {
+      launchSpeaking();
+      return;
+    }
+    var gate = document.createElement('div');
+    gate.style.cssText =
+      'position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,0.82);backdrop-filter:blur(10px);' +
+      'display:flex;align-items:center;justify-content:center;padding:20px;';
+    gate.innerHTML =
+      '<div style="background:#ffffff;border-radius:22px;padding:30px 32px;max-width:440px;width:100%;text-align:center;' +
+      'box-shadow:0 24px 60px rgba(0,0,0,0.35);border:1px solid rgba(16,185,129,0.28);">' +
+        '<div style="font-size:38px;margin-bottom:10px;">🎤</div>' +
+        '<h3 style="margin:0 0 8px;font-size:20px;font-weight:900;color:#0f172a;">Speaking imtihonini boshlash</h3>' +
+        '<p style="margin:0 0 20px;font-size:13.5px;color:#475569;line-height:1.55;">' +
+          'Imtihon to‘liq ekranda ochiladi va ovozli savollar avtomatik boshlanadi.' +
+        '</p>' +
+        '<button type="button" id="spk-fs-enter-btn" style="width:100%;padding:13px 20px;border-radius:999px;border:none;' +
+        'background:linear-gradient(135deg,#FF7A2F 0%,#F95700 100%);color:#ffffff;font-size:15px;font-weight:800;cursor:pointer;' +
+        'box-shadow:0 10px 24px rgba(249,87,0,0.32);">⛶ To‘liq ekranda boshlash →</button>' +
+        '<button type="button" id="spk-fs-skip-btn" style="margin-top:10px;background:none;border:none;color:#64748b;' +
+        'font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 10px;">Oddiy oynada davom etish</button>' +
+      '</div>';
+
+    enterSpkFullscreen().then(function () {
+      if (document.fullscreenElement) {
+        launchSpeaking();
+      } else {
+        document.body.appendChild(gate);
+      }
+    }).catch(function () {
+      document.body.appendChild(gate);
+    });
+
+    gate.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'spk-fs-enter-btn') {
+        enterSpkFullscreen().catch(function () {});
+        gate.remove();
+        launchSpeaking();
+      } else if (e.target && e.target.id === 'spk-fs-skip-btn') {
+        gate.remove();
+        launchSpeaking();
+      }
+    });
+  })();
+})();
+</script>
+{% endblock %}

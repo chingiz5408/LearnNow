@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tarif tanlash{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/billing.css' %}?v=2">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="billing-wrap">
+  <!-- 1. 100 TANGA BONUS TABRIGI -->
+  <section class="onboarding-bonus-banner">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span class="billing-coin-icon" aria-hidden="true">🎉</span>
+      <div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#047857;">
+          Hisob muvaffaqiyatli yaratildi!
+        </div>
+        <h1 style="margin:4px 0 4px;font-size:var(--text-xl);color:var(--text-primary);">
+          Sizga 100 ta bepul tanga sovg‘a qilindi 🪙
+        </h1>
+        <p style="margin:0;font-size:13px;color:var(--text-secondary);">
+          Hoziroq tarif tanlab qo‘shimcha tangalar olishingiz yoki <strong>Keyinroq (Skip)</strong> tugmasini bosib 100 tanga bilan boshlashingiz mumkin.
+        </p>
+      </div>
+    </div>
+
+    <a href="{% url 'billing:onboarding_skip' %}" class="btn btn-outline" style="white-space:nowrap;">
+      O‘tkazib yuborish (Skip) →
+    </a>
+  </section>
+
+  <!-- 2. 3 TA TARIF REJASI -->
+  <section class="tariff-grid">
+    {% for pkg in packages %}
+      <article class="card tariff-card {% if pkg.code == 'start' %}is-starter{% elif pkg.is_popular %}is-popular{% endif %}">
+        {% if pkg.code == 'start' %}
+          <span class="gold-corner-ribbon">Eng tejamkor</span>
+        {% endif %}
+        <div>
+          <div class="tariff-top" {% if pkg.code == 'start' %}style="padding-right:52px;"{% endif %}>
+            <h2 class="tariff-name">{{ pkg.name }}</h2>
+            {% if pkg.badge and pkg.code != 'start' %}
+              <span class="tariff-badge">{{ pkg.badge }}</span>
+            {% endif %}
+          </div>
+
+          <div class="tariff-coins-box">
+            <span class="tariff-coins-num">{{ pkg.coins_formatted }}</span>
+            <span class="tariff-coins-unit">tanga</span>
+          </div>
+
+          <div class="tariff-price-row">
+            <span class="tariff-price">{{ pkg.price_formatted }} so‘m</span>
+            <span class="tariff-unit-price">1 tanga ≈ {{ pkg.uzs_per_coin }} so‘m</span>
+          </div>
+
+          <p class="tariff-desc">{{ pkg.description }}</p>
+
+          <ul class="tariff-features">
+            <li><span class="tariff-check">✓</span> CEFR va IELTS barcha bo‘limlari</li>
+            <li><span class="tariff-check">✓</span> AI Writing &amp; Speaking tahlili</li>
+            <li><span class="tariff-check">✓</span> Tangalar muddatsiz saqlanadi</li>
+          </ul>
+        </div>
+
+        <form method="post" action="{% url 'billing:select_package' pkg.code %}" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="source" value="onboarding">
+          <button type="submit" class="tariff-buy-btn">
+            Tanlash • {{ pkg.price_formatted }} so‘m
+          </button>
+        </form>
+      </article>
+    {% endfor %}
+  </section>
+
+  <!-- 3. PASTKI SKIP PANELI -->
+  <section class="card onboarding-skip-bar">
+    <div>
+      <strong style="font-size:14px;color:var(--text-primary);">Hozir sotib olishga shoshilmayapsizmi?</strong>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">
+        100 ta bonus tangangiz bilan hoziroq boshlang — tariflarni istalgan vaqtda «Tariflar» bo‘limidan xarid qilishingiz mumkin.
+      </div>
+    </div>
+    <a href="{% url 'billing:onboarding_skip' %}" class="btn btn-primary">
+      Keyinroq sotib olaman (Skip) →
+    </a>
+  </section>
+</div>
+{% endblock %}

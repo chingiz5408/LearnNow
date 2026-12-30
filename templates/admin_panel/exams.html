@@ -1,0 +1,80 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<section class="ap-card">
+  <div class="ap-toolbar">
+    <div class="ap-pills">
+      <a href="{% url 'admin_panel:exams' %}?family=all&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'all' %}active{% endif %}">Barchasi</a>
+      <a href="{% url 'admin_panel:exams' %}?family=cefr&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'cefr' %}active{% endif %}">CEFR</a>
+      <a href="{% url 'admin_panel:exams' %}?family=ielts&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'ielts' %}active{% endif %}">IELTS</a>
+      <a href="{% url 'admin_panel:exams' %}?family=goethe&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'goethe' %}active{% endif %}">Goethe</a>
+      <a href="{% url 'admin_panel:exams' %}?family=topik&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'topik' %}active{% endif %}">TOPIK</a>
+      <a href="{% url 'admin_panel:exams' %}?family=hsk&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'hsk' %}active{% endif %}">HSK</a>
+      <a href="{% url 'admin_panel:exams' %}?family=torfl&state={{ state }}&q={{ q }}" class="ap-pill {% if family == 'torfl' %}active{% endif %}">TRKI</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <form method="get" style="display:flex;gap:6px;align-items:center;margin:0;">
+        <input type="hidden" name="family" value="{{ family }}">
+        <select name="state" class="ap-select" onchange="this.form.submit()" style="padding:6px 9px;font-size:12px;">
+          <option value="all" {% if state == 'all' %}selected{% endif %}>Barcha holatlar</option>
+          <option value="active" {% if state == 'active' %}selected{% endif %}>✓ Tasdiqlangan (Faol)</option>
+          <option value="draft" {% if state == 'draft' %}selected{% endif %}>⏳ Tasdiqlash kutilmoqda</option>
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Test nomi yoki slug..." class="ap-input" style="min-width:180px;">
+        <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">Qidirish</button>
+        {% if q %}<a href="{% url 'admin_panel:exams' %}?family={{ family }}&state={{ state }}" class="ap-btn ap-btn-outline ap-btn-sm">Tozalash</a>{% endif %}
+      </form>
+      <a href="{% url 'admin_panel:exam_create' %}" class="ap-btn ap-btn-emerald ap-btn-sm">+ Yangi test</a>
+    </div>
+  </div>
+
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>Imtihon</th>
+          <th>Yo‘nalish</th>
+          <th>Bo‘lim / Savol</th>
+          <th>Holat</th>
+          <th style="text-align:right;">Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ex in exams %}
+          <tr>
+            <td>
+              <strong>{{ ex.title }}</strong>
+              <div style="font-size:11.5px;color:#64748B;"><code>{{ ex.slug }}</code>{% if ex.duration_minutes %} • {{ ex.duration_minutes }} daq{% endif %} • {{ ex.attempts_cnt }}× ishlangan</div>
+            </td>
+            <td><span class="ap-badge {% if ex.exam_family == 'cefr' %}green{% elif ex.exam_family == 'ielts' %}blue{% else %}amber{% endif %}">{{ ex.get_exam_family_display }}</span></td>
+            <td>{{ ex.sections_cnt }} bo‘lim • <strong>{{ ex.questions_cnt }} savol</strong></td>
+            <td>
+              <form method="post" action="{% url 'admin_panel:exam_update' ex.slug %}" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% if ex.is_active %}
+                  <input type="hidden" name="action" value="unpublish">
+                  <button type="submit" class="ap-badge green" style="cursor:pointer;" title="Yopish (o‘quvchilarga ko‘rinmaydi)">✓ Tasdiqlangan</button>
+                {% else %}
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="ap-badge amber" style="cursor:pointer;" title="Tasdiqlash va o‘quvchilarga ochish">⏳ Tasdiqlash →</button>
+                {% endif %}
+              </form>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+                <form method="post" action="{% url 'admin_panel:exam_try' ex.slug %}" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="ap-btn ap-btn-emerald ap-btn-sm" title="Tanga yechmasdan haqiqiy imtihon oynasida sinab ko‘rish">▶ Sinab ko‘rish</button>
+                </form>
+                <a href="{% url 'admin_panel:exam_builder' ex.slug %}" class="ap-btn ap-btn-primary ap-btn-sm">🛠️ Builder</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="text-align:center;color:#64748B;padding:24px;">Testlar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

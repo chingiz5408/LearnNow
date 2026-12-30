@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+{% block title %}Tahlil: {{ attempt.exam_title_snapshot }}{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  body.exam-fs-body {
+    overflow: hidden;
+  }
+  .exam-fs-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--bg-page, #f5f7fb);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+  .exam-fs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .exam-fs-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .exam-fs-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exam-fs-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .exam-fs-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .exam-fs-tab {
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    background: transparent;
+    color: var(--text-secondary, #475569);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .exam-fs-tab.active {
+    background: #174D3A;
+    border-color: #174D3A;
+    color: #ffffff;
+  }
+  .exam-fs-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-part-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .exam-part-panel.active {
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-split-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .exam-pane {
+    overflow-y: auto;
+    padding: 20px 24px;
+    min-height: 0;
+  }
+  .exam-pane-left {
+    background: var(--bg-surface, #ffffff);
+    border-right: 2px solid var(--border-color, rgba(0, 0, 0, 0.08));
+  }
+  .exam-pane-right {
+    background: var(--bg-page, #f5f7fb);
+  }
+  .exam-passage-body p {
+    line-height: 1.85;
+    margin: 0 0 14px 0;
+    color: var(--text-primary, #0f172a);
+    white-space: pre-line;
+  }
+  /* Yashil dalil highlight + savol raqami badge */
+  .ev-hl {
+    background: #dcfce7;
+    color: #14532d;
+    padding: 2px 5px;
+    border-radius: 6px;
+    border-bottom: 2px solid #16a34a;
+    transition: box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .ev-hl.is-focused {
+    background: #bbf7d0;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.45);
+  }
+  .ev-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    margin-right: 5px;
+    border-radius: 999px;
+    background: #174D3A;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .ev-info-matched {
+    border: 2px solid #22c55e !important;
+    background: #f0fdf4 !important;
+  }
+  .rev-q-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #22c55e;
+    margin-bottom: 12px;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .rev-q-card.is-wrong {
+    border-left-color: #ef4444;
+  }
+  .rev-q-card.is-active-ev {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+  }
+  .tahlil-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(23, 77, 58, 0.35);
+    background: rgba(16, 185, 129, 0.08);
+    color: #065F46;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .tahlil-btn:hover {
+    background: rgba(16, 185, 129, 0.18);
+  }
+  .tahlil-btn.is-active {
+    background: #174D3A;
+    color: #ffffff;
+    border-color: #174D3A;
+    box-shadow: 0 4px 12px rgba(23, 77, 58, 0.28);
+  }
+  .ev-mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+  }
+  .ev-mode-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ev-mode-btn.active {
+    background: #174D3A;
+    color: #ffffff;
+  }
+  .exam-fs-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-top: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 900px) {
+    .exam-split-layout {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+    }
+    .exam-pane {
+      overflow-y: visible;
+    }
+    .exam-pane-left {
+      border-right: none;
+      border-bottom: 2px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-fs-shell">
+  <!-- YUQORI HEADER -->
+  <header class="exam-fs-header">
+    <div class="exam-fs-title-wrap">
+      <a class="btn btn-outline btn-sm" href="{% url 'exams:results' %}">← Natijalarim</a>
+      <div>
+        <h1 class="exam-fs-title">{{ attempt.exam_title_snapshot }} — Dalilli tahlil</h1>
+        <div style="font-size:11px;color:var(--text-muted);">
+          To‘g‘ri: <strong>{{ attempt.correct_count|default:0 }} / {{ attempt.total_questions|default:0 }}</strong>
+          • Ball: <strong>{{ attempt.score_pct|default:0 }}%</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exam-fs-controls">
+      <span class="badge badge-lime" style="font-size:12.5px;">{{ attempt.overall_label|default:"Natija" }}</span>
+      <button type="button" class="btn btn-outline btn-sm" id="font-dec-btn">A-</button>
+      <button type="button" class="btn btn-outline btn-sm" id="font-inc-btn">A+</button>
+      <button type="button" class="btn btn-outline btn-sm" id="fullscreen-toggle-btn">⛶ To‘liq ekran</button>
+      {% if attempt.exam %}
+        <a class="btn btn-primary btn-sm" href="{% url 'exams:start' attempt.exam.slug %}">Qayta topshirish</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- PART / PASSAGE TABLARI -->
+  {% if reading_parts|length > 1 %}
+    <nav class="exam-fs-tabs">
+      {% for part in reading_parts %}
+        <button type="button" class="exam-fs-tab {% if forloop.first %}active{% endif %}" data-part-idx="{{ forloop.counter0 }}">
+          {{ part.section.title }} ({{ part.correct_in_part }}/{{ part.total_in_part }})
+        </button>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  <!-- 2 OYNALI DALILLI TAHLIL -->
+  <div class="exam-fs-main">
+    {% for part in reading_parts %}
+      <section class="exam-part-panel {% if forloop.first %}active{% endif %}" data-part-panel="{{ forloop.counter0 }}">
+        <div class="exam-split-layout">
+          <!-- CHAP OYNA: DALILLI MATN -->
+          <div class="exam-pane exam-pane-left" data-scalable-pane>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <span class="badge badge-primary" style="margin-bottom:4px;">Dalilli matn</span>
+                <h3 style="margin:0;font-size:18px;">{{ part.section.title }}</h3>
+              </div>
+              <div class="ev-mode-switch" data-ev-mode-group>
+                <button type="button" class="ev-mode-btn active" data-ev-mode="single">🔍 Bitta savol</button>
+                <button type="button" class="ev-mode-btn" data-ev-mode="all">🟢 Barchasi</button>
+              </div>
+            </div>
+
+            {% if part.headings %}
+              <div class="card" style="padding:14px;margin-bottom:14px;background:var(--bg-subtle, rgba(0,0,0,0.02));">
+                {% if part.headings_title %}<h4 style="margin:0 0 10px 0;font-size:15px;">{{ part.headings_title }}</h4>{% endif %}
+                <div style="display:grid;gap:8px;line-height:1.5;">
+                  {% for h in part.headings %}
+                    <div
+                      data-heading-part="{{ part.part_idx }}"
+                      data-heading-letter="{{ h.letter }}"
+                      style="padding:6px 8px;border-radius:8px;transition:all 0.16s ease;"
+                    >
+                      <span class="ev-badge-slot"></span>
+                      <strong>{{ h.letter }}.</strong> {{ h.text }}
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {% if part.paragraphs %}
+              <article class="exam-passage-body">
+                {% if part.passage_title %}
+                  <h4 style="margin:0 0 12px 0;font-size:17px;">{{ part.passage_title }}</h4>
+                {% endif %}
+                {% for para in part.paragraphs %}
+                  <p data-para-part="{{ part.part_idx }}" data-para-idx="{{ forloop.counter0 }}">{{ para }}</p>
+                {% endfor %}
+              </article>
+            {% endif %}
+
+            {% if part.info_texts %}
+              <div>
+                {% if part.info_title %}<h4 style="margin:0 0 12px 0;font-size:16px;">{{ part.info_title }}</h4>{% endif %}
+                <div style="display:grid;gap:10px;">
+                  {% for item in part.info_texts %}
+                    <div
+                      class="card"
+                      data-info-part="{{ part.part_idx }}"
+                      data-info-letter="{{ item.letter }}"
+                      style="padding:12px;transition:all 0.16s ease;"
+                    >
+                      <div style="font-weight:700;margin-bottom:4px;">
+                        <span class="ev-badge-slot"></span>
+                        {{ item.letter }}. {{ item.title }}
+                      </div>
+                      <p style="margin:0;color:var(--text-secondary);line-height:1.55;">{{ item.body }}</p>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- O'NG OYNA: SAVOLLAR, SIZNING JAVOBINGIZ VS TO'G'RI JAVOB -->
+          <div class="exam-pane exam-pane-right">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;">
+              Savollar tahlili ({{ part.correct_in_part }} / {{ part.total_in_part }} to‘g‘ri)
+            </div>
+            {% for row in part.questions %}
+              <article class="rev-q-card {% if not row.is_correct %}is-wrong{% endif %}" data-q-card="{{ row.q_num }}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div style="font-weight:700;font-size:14px;line-height:1.45;flex:1;">
+                    <span class="ev-badge" style="background:{% if row.is_correct %}#16a34a{% else %}#dc2626{% endif %};">{{ row.q_num }}</span>
+                    {{ row.question.prompt }}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    {% if row.has_evidence %}
+                      <button type="button" class="tahlil-btn" data-tahlil-q="{{ row.q_num }}" title="Passagedan dalilini ko‘rsatish">
+                        🔍 Tahlil
+                      </button>
+                    {% endif %}
+                    <span style="font-size:12px;font-weight:800;white-space:nowrap;color:{% if row.is_correct %}#15803d{% else %}#dc2626{% endif %};">
+                      {% if row.is_correct %}✓ To‘g‘ri{% else %}✕ Xato{% endif %}
+                    </span>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;">
+                  <div>
+                    <span style="color:var(--text-muted);">Sizning javobingiz:</span>
+                    <strong style="color:{% if row.is_correct %}#15803d{% else %}#dc2626{% endif %};">{{ row.user_val }}</strong>
+                  </div>
+                  {% if not row.is_correct %}
+                    <div>
+                      <span style="color:var(--text-muted);">To‘g‘ri javob:</span>
+                      <strong style="color:#15803d;">{{ row.correct_val }}</strong>
+                    </div>
+                  {% endif %}
+                </div>
+
+                {% if row.explain %}
+                  <div style="font-size:12.5px;color:#475569;margin-top:6px;">{{ row.explain }}</div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <!-- PASTKI NAV -->
+  <footer class="exam-fs-footer">
+    <div style="display:flex;gap:8px;">
+      {% if reading_parts|length > 1 %}
+        <button type="button" class="btn btn-outline btn-sm" id="prev-part-btn" disabled>← Oldingi bo‘lim</button>
+        <button type="button" class="btn btn-outline btn-sm" id="next-part-btn">Keyingi bo‘lim →</button>
+      {% endif %}
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'exams:results' %}">Natijalarga qaytish</a>
+  </footer>
+</div>
+{{ evidence_map|json_script:"reading-evidence-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.body.classList.add('exam-fs-body');
+
+// Fullscreen toggle
+var fsBtn = document.getElementById('fullscreen-toggle-btn');
+if (fsBtn) {
+  fsBtn.addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange', function () {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Oddiy oyna' : '⛶ To‘liq ekran';
+  });
+}
+
+// Font size controls
+var currentFontSize = 15;
+function applyFont() {
+  document.querySelectorAll('[data-scalable-pane]').forEach(function (el) { el.style.fontSize = currentFontSize + 'px'; });
+}
+var decBtn = document.getElementById('font-dec-btn');
+var incBtn = document.getElementById('font-inc-btn');
+if (decBtn) decBtn.addEventListener('click', function () { currentFontSize = Math.max(12, currentFontSize - 1); applyFont(); });
+if (incBtn) incBtn.addEventListener('click', function () { currentFontSize = Math.min(22, currentFontSize + 1); applyFont(); });
+
+// Part tabs
+var panels = Array.prototype.slice.call(document.querySelectorAll('[data-part-panel]'));
+var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-part-idx]'));
+var prevBtn = document.getElementById('prev-part-btn');
+var nextBtn = document.getElementById('next-part-btn');
+var activeIdx = 0;
+
+function showPart(idx) {
+  if (!panels.length) return;
+  activeIdx = Math.max(0, Math.min(panels.length - 1, idx));
+  panels.forEach(function (p, i) { p.classList.toggle('active', i === activeIdx); });
+  tabs.forEach(function (t, i) { t.classList.toggle('active', i === activeIdx); });
+  if (prevBtn) prevBtn.disabled = (activeIdx === 0);
+  if (nextBtn) nextBtn.disabled = (activeIdx === panels.length - 1);
+}
+tabs.forEach(function (t) { t.addEventListener('click', function () { showPart(parseInt(t.dataset.partIdx, 10) || 0); }); });
+if (prevBtn) prevBtn.addEventListener('click', function () { showPart(activeIdx - 1); });
+if (nextBtn) nextBtn.addEventListener('click', function () { showPart(activeIdx + 1); });
+
+// =========================================================================
+// INTERAKTIV TAHLIL REJIMI: HAR BIR SAVOLNING DALILINI PASSAGEDA HIGHLIGHT QILISH
+// =========================================================================
+var evDataEl = document.getElementById('reading-evidence-data');
+var evMap = {};
+try { evMap = evDataEl ? JSON.parse(evDataEl.textContent || '{}') : {}; } catch (e) { evMap = {}; }
+
+// Barcha paragraflarning asl matnini saqlaymiz
+var paraNodes = {};
+document.querySelectorAll('p[data-para-part][data-para-idx]').forEach(function (p) {
+  var key = p.dataset.paraPart + ':' + p.dataset.paraIdx;
+  p.dataset.origText = p.textContent || '';
+  paraNodes[key] = p;
+});
+
+var evMode = 'single'; // 'single' (faqat tanlangan savol) | 'all' (barcha dalillar)
+var activeQ = null;
+
+function clearAllHighlights() {
+  Object.keys(paraNodes).forEach(function (k) {
+    paraNodes[k].textContent = paraNodes[k].dataset.origText || '';
+  });
+  document.querySelectorAll('[data-heading-letter]').forEach(function (el) {
+    el.classList.remove('ev-hl', 'is-focused');
+    var slot = el.querySelector('.ev-badge-slot');
+    if (slot) slot.innerHTML = '';
+  });
+  document.querySelectorAll('[data-info-letter]').forEach(function (el) {
+    el.classList.remove('ev-info-matched', 'is-focused');
+    var slot = el.querySelector('.ev-badge-slot');
+    if (slot) slot.innerHTML = '';
+  });
+}
+
+function renderParagraphSpans(pNode, spans, focusQ) {
+  var orig = pNode.dataset.origText || '';
+  spans.sort(function (a, b) { return a.start - b.start || (b.end - b.start) - (a.end - a.start); });
+  pNode.textContent = '';
+  var cursor = 0;
+  var focusedMark = null;
+  spans.forEach(function (sp) {
+    var start = Math.max(cursor, Math.min(orig.length, sp.start));
+    var end = Math.max(start, Math.min(orig.length, sp.end));
+    if (start > cursor) {
+      pNode.appendChild(document.createTextNode(orig.slice(cursor, start)));
+    }
+    if (end > start) {
+      var mark = document.createElement('mark');
+      mark.className = 'ev-hl' + (String(sp.q_num) === String(focusQ) ? ' is-focused' : '');
+      mark.setAttribute('data-ev-q', sp.q_num);
+      var badge = document.createElement('span');
+      badge.className = 'ev-badge';
+      badge.textContent = sp.q_num;
+      mark.appendChild(badge);
+      mark.appendChild(document.createTextNode(orig.slice(start, end)));
+      pNode.appendChild(mark);
+      if (String(sp.q_num) === String(focusQ)) focusedMark = mark;
+      cursor = end;
+    }
+  });
+  if (cursor < orig.length) {
+    pNode.appendChild(document.createTextNode(orig.slice(cursor)));
+  }
+  return focusedMark;
+}
+
+function applyEvidenceRender(scrollToActive) {
+  clearAllHighlights();
+
+  // Savol kartalari va "Tahlil" tugmalari holati
+  document.querySelectorAll('.rev-q-card').forEach(function (c) {
+    c.classList.toggle('is-active-ev', activeQ !== null && c.dataset.qCard === String(activeQ));
+  });
+  document.querySelectorAll('[data-tahlil-q]').forEach(function (btn) {
+    var isAct = activeQ !== null && btn.dataset.tahlilQ === String(activeQ);
+    btn.classList.toggle('is-active', isAct);
+    btn.textContent = isAct ? '✓ Tahlil faol' : '🔍 Tahlil';
+  });
+
+  // Qaysi savollarning dalilini chizamiz?
+  var entries = [];
+  if (evMode === 'all') {
+    Object.keys(evMap).forEach(function (k) { entries.push(evMap[k]); });
+  } else if (activeQ !== null && evMap[String(activeQ)]) {
+    entries.push(evMap[String(activeQ)]);
+  }
+
+  var spansByPara = {};
+  var scrollTarget = null;
+
+  entries.forEach(function (ev) {
+    if (ev.type === 'paragraph' || (ev.p_idx !== undefined && ev.start !== undefined && ev.end !== undefined)) {
+      var pKey = ev.part_idx + ':' + ev.p_idx;
+      if (!spansByPara[pKey]) spansByPara[pKey] = [];
+      spansByPara[pKey].push(ev);
+    }
+    if (ev.type === 'heading' && ev.letter) {
+      var hEl = document.querySelector('[data-heading-part="' + ev.part_idx + '"][data-heading-letter="' + ev.letter + '"]');
+      if (hEl) {
+        hEl.classList.add('ev-hl');
+        if (String(ev.q_num) === String(activeQ)) {
+          hEl.classList.add('is-focused');
+          scrollTarget = hEl;
+        }
+        var hSlot = hEl.querySelector('.ev-badge-slot');
+        if (hSlot) {
+          var b = document.createElement('span');
+          b.className = 'ev-badge';
+          b.textContent = ev.q_num;
+          hSlot.appendChild(b);
+        }
+      }
+    }
+    if (ev.type === 'info' && ev.letter) {
+      var iEl = document.querySelector('[data-info-part="' + ev.part_idx + '"][data-info-letter="' + ev.letter + '"]');
+      if (iEl) {
+        iEl.classList.add('ev-info-matched');
+        if (String(ev.q_num) === String(activeQ)) {
+          iEl.classList.add('is-focused');
+          scrollTarget = iEl;
+        }
+        var iSlot = iEl.querySelector('.ev-badge-slot');
+        if (iSlot) {
+          var ib = document.createElement('span');
+          ib.className = 'ev-badge';
+          ib.textContent = ev.q_num;
+          iSlot.appendChild(ib);
+        }
+      }
+    }
+  });
+
+  Object.keys(spansByPara).forEach(function (pKey) {
+    var pNode = paraNodes[pKey];
+    if (!pNode) return;
+    var focused = renderParagraphSpans(pNode, spansByPara[pKey], activeQ);
+    if (focused) scrollTarget = focused;
+  });
+
+  if (scrollToActive && scrollTarget) {
+    scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// Rejim almashtirish (Bitta savol vs Barchasi)
+document.querySelectorAll('[data-ev-mode]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    evMode = btn.dataset.evMode;
+    document.querySelectorAll('[data-ev-mode]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.evMode === evMode);
+    });
+    applyEvidenceRender(false);
+  });
+});
+
+// Har bir savol oldidagi "🔍 Tahlil" tugmasi
+document.querySelectorAll('[data-tahlil-q]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var qNum = btn.dataset.tahlilQ;
+    if (evMode === 'single' && String(activeQ) === String(qNum)) {
+      activeQ = null;
+      applyEvidenceRender(false);
+    } else {
+      activeQ = qNum;
+      var ev = evMap[String(qNum)];
+      if (ev && ev.part_idx !== undefined && ev.part_idx !== activeIdx) {
+        showPart(ev.part_idx);
+      }
+      applyEvidenceRender(true);
+    }
+  });
+});
+</script>
+{% endblock %}

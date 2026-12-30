@@ -1,0 +1,632 @@
+{% extends "base.html" %}
+{% block title %}Writing tahlili: {{ attempt.exam_title_snapshot }}{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  body.exam-fs-body { overflow: hidden; }
+  .exam-fs-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--bg-page, #f5f7fb);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+  .exam-fs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .exam-fs-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .exam-fs-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exam-fs-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .exam-fs-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .exam-fs-tab {
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    background: transparent;
+    color: var(--text-secondary, #475569);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .exam-fs-tab.active {
+    background: #174D3A;
+    border-color: #174D3A;
+    color: #ffffff;
+  }
+  .exam-fs-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-part-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .exam-part-panel.active {
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-split-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .exam-pane {
+    overflow-y: auto;
+    padding: 20px 24px;
+    min-height: 0;
+  }
+  .exam-pane-left {
+    background: var(--bg-surface, #ffffff);
+    border-right: 2px solid var(--border-color, rgba(0, 0, 0, 0.08));
+  }
+  .exam-pane-right {
+    background: var(--bg-page, #f5f7fb);
+  }
+
+  /* VIEW SWITCHER */
+  .wr-mode-bar {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    flex-wrap: wrap;
+  }
+  .wr-mode-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .wr-mode-btn.active {
+    background: #174D3A;
+    color: #ffffff;
+  }
+  .wr-view-panel { display: none; }
+  .wr-view-panel.active { display: block; }
+
+  /* ESSAY BOX */
+  .wr-prompt-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #334155;
+    margin-bottom: 14px;
+  }
+  .wr-essay-sheet {
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #FCFBF8;
+    border: 1px solid rgba(180, 165, 140, 0.30);
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 16.5px;
+    line-height: 1.9;
+    color: #1e293b;
+    white-space: pre-line;
+  }
+  .wr-model-sheet {
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1.85;
+    color: #14532d;
+    white-space: pre-line;
+  }
+
+  /* HIGHLIGHTS */
+  .ai-hl-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border-bottom: 2px solid #ef4444;
+    cursor: pointer;
+    transition: box-shadow 0.16s ease, background 0.16s ease;
+  }
+  .ai-hl-error.is-focused {
+    background: #fecaca;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.40);
+  }
+  .wr-err-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    margin-right: 4px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .ai-hl-good {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border-bottom: 2px solid #22c55e;
+    cursor: pointer;
+  }
+  .ai-hl-good.is-focused {
+    background: #bbf7d0;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.40);
+  }
+  .wr-corr-hl {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  /* CRITERIA BARS */
+  .wr-card {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .wr-crit-row {
+    margin-bottom: 11px;
+  }
+  .wr-crit-row:last-child { margin-bottom: 0; }
+  .wr-crit-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #0f172a;
+  }
+  .wr-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .wr-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .wr-bar-fill.bar-high { background: linear-gradient(90deg, #059669, #10b981); }
+  .wr-bar-fill.bar-mid  { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .wr-bar-fill.bar-low  { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+  /* MISTAKE CARDS */
+  .wr-mistake-card {
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .wr-mistake-card:hover {
+    border-color: #ef4444;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+  }
+  .wr-mistake-card.is-active {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+  }
+  .wr-word-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .wr-word-badge.is-ok { background: #dcfce7; color: #166534; }
+  .wr-word-badge.is-low { background: #fef3c7; color: #92400e; }
+
+  .exam-fs-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-surface, #ffffff);
+    border-top: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 900px) {
+    .exam-split-layout { grid-template-columns: 1fr; overflow-y: auto; }
+    .exam-pane { overflow-y: visible; }
+    .exam-pane-left { border-right: none; border-bottom: 2px solid var(--border-color, rgba(0, 0, 0, 0.08)); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-fs-shell">
+  <!-- YUQORI HEADER -->
+  <header class="exam-fs-header">
+    <div class="exam-fs-title-wrap">
+      <a class="btn btn-outline btn-sm" href="{% url 'exams:results' %}">← Natijalarim</a>
+      <div>
+        <h1 class="exam-fs-title">✍️ {{ attempt.exam_title_snapshot }} — Writing Tahlil Studiyasi</h1>
+        <div style="font-size:11px;color:var(--text-muted);">
+          Umumiy ball: <strong>{{ attempt.score_pct|default:0 }}%</strong>
+          {% if attempt.overall_sub %} • {{ attempt.overall_sub }}{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="exam-fs-controls">
+      <span class="badge badge-lime" style="font-size:12.5px;">{{ attempt.overall_label|default:"Natija" }}</span>
+      <button type="button" class="btn btn-outline btn-sm" id="font-dec-btn">A-</button>
+      <button type="button" class="btn btn-outline btn-sm" id="font-inc-btn">A+</button>
+      <button type="button" class="btn btn-outline btn-sm" id="fullscreen-toggle-btn">⛶ To‘liq ekran</button>
+      {% if attempt.exam %}
+        <a class="btn btn-primary btn-sm" href="{% url 'exams:start' attempt.exam.slug %}">Qayta topshirish</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- TASK TABLARI -->
+  {% if writing_tasks|length > 1 %}
+    <nav class="exam-fs-tabs">
+      {% for t in writing_tasks %}
+        <button type="button" class="exam-fs-tab {% if forloop.first %}active{% endif %}" data-part-idx="{{ forloop.counter0 }}">
+          {{ t.title }} • {{ t.task_score_label }}
+        </button>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  <!-- 2 OYNALI WRITING STUDIYASI -->
+  <div class="exam-fs-main">
+    {% for t in writing_tasks %}
+      <section class="exam-part-panel {% if forloop.first %}active{% endif %}" data-part-panel="{{ forloop.counter0 }}">
+        <div class="exam-split-layout">
+          <!-- CHAP OYNA: SIZNING INSHOINGIZ / TUZATILGAN / MODEL ANSWER -->
+          <div class="exam-pane exam-pane-left" data-scalable-pane>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0 0 4px;font-size:17px;">{{ t.title }}</h3>
+                <span class="wr-word-badge {% if t.word_ok %}is-ok{% else %}is-low{% endif %}">
+                  📝 {{ t.word_count }} so‘z / tavsiya: {{ t.min_words }}+ {% if t.word_ok %}✓{% else %}⚠{% endif %}
+                </span>
+              </div>
+              <div class="wr-mode-bar">
+                <button type="button" class="wr-mode-btn active" data-wr-tab="essay" data-wr-task="{{ t.task_idx }}">🔴🟢 Insho</button>
+                <button type="button" class="wr-mode-btn" data-wr-tab="corrected" data-wr-task="{{ t.task_idx }}">✨ Tuzatilgan</button>
+                {% if t.model_answer %}
+                  <button type="button" class="wr-mode-btn" data-wr-tab="model" data-wr-task="{{ t.task_idx }}">🏆 Model Answer</button>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if t.prompt %}
+              <div class="wr-prompt-box">
+                <strong style="font-size:11.5px;text-transform:uppercase;color:#64748B;display:block;margin-bottom:4px;">Topshiriq sharti</strong>
+                {{ t.prompt }}
+              </div>
+            {% endif %}
+
+            <!-- 1-KO'RINISH: BELGILANGAN INSHO -->
+            <div class="wr-view-panel active" data-wr-panel="essay" data-wr-panel-task="{{ t.task_idx }}">
+              {% if t.mistakes or t.good_phrases %}
+                <div style="display:flex;gap:12px;font-size:12px;margin-bottom:8px;flex-wrap:wrap;color:#475569;">
+                  <span><mark class="ai-hl-error">Qizil</mark> — xato / tuzatish</span>
+                  <span><mark class="ai-hl-good">Yashil</mark> — kuchli ibora</span>
+                </div>
+              {% endif %}
+              <div class="wr-essay-sheet">
+                {% if t.essay_text %}{{ t.highlighted_essay }}{% else %}<span style="color:#94a3b8;">Javob yozilmagan.</span>{% endif %}
+              </div>
+            </div>
+
+            <!-- 2-KO'RINISH: TUZATILGAN VARIANT -->
+            <div class="wr-view-panel" data-wr-panel="corrected" data-wr-panel-task="{{ t.task_idx }}">
+              <div style="font-size:12px;color:#15803d;font-weight:700;margin-bottom:8px;">
+                ✨ Xatolari to‘g‘irlangan o‘zingizning inshoingiz (yashil — kiritilgan tuzatishlar):
+              </div>
+              <div class="wr-essay-sheet">
+                {% if t.essay_text %}{{ t.corrected_essay }}{% else %}<span style="color:#94a3b8;">Javob yozilmagan.</span>{% endif %}
+              </div>
+            </div>
+
+            <!-- 3-KO'RINISH: MODEL ANSWER -->
+            {% if t.model_answer %}
+              <div class="wr-view-panel" data-wr-panel="model" data-wr-panel-task="{{ t.task_idx }}">
+                <div style="font-size:12px;color:#15803d;font-weight:700;margin-bottom:8px;">
+                  🏆 Yuqori darajadagi namunaviy javob (B2–C1 / Band 8.0 Model Answer):
+                </div>
+                <div class="wr-model-sheet">{{ t.model_answer }}</div>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- O'NG OYNA: 4 MEZON + AI XULOSA + INTERAKTIV XATOLAR -->
+          <div class="exam-pane exam-pane-right">
+            {% if t.ai_status == 'failed' or t.ai_status == 'pending' %}
+              <div class="wr-card" style="background:#fef2f2;border-color:#fca5a5;">
+                <div style="font-weight:800;color:#991b1b;margin-bottom:6px;">⚠ AI baholash tugallanmagan ({{ t.ai_status }})</div>
+                {% if t.feedback %}<p style="margin:0 0 10px;font-size:13px;color:#7f1d1d;">{{ t.feedback }}</p>{% endif %}
+                {% if t.essay_text %}
+                  <form method="post" action="{% url 'exams:retry_ai' attempt.id t.answer_id %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">🔄 Qayta AI tekshirish</button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <!-- 4 TA RASMIY MEZON -->
+            {% if t.criteria %}
+              <div class="wr-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                  <strong style="font-size:14px;">📊 Rasmiy baholash mezonlari</strong>
+                  <span class="badge badge-primary">{{ t.task_score_label }}</span>
+                </div>
+                {% for c in t.criteria %}
+                  <div class="wr-crit-row">
+                    <div class="wr-crit-head">
+                      <span>{{ c.label }}</span>
+                      <span>{{ c.display }} ({{ c.pct }}%)</span>
+                    </div>
+                    <div class="wr-bar-track">
+                      <div class="wr-bar-fill {{ c.bar_cls }}" style="width:{{ c.pct }}%;"></div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <!-- AI UMUMIY XULOSASI -->
+            {% if t.feedback %}
+              <div class="wr-card" style="background:#eff6ff;border-color:#bfdbfe;border-left:4px solid #2563eb;">
+                <strong style="font-size:13.5px;color:#1e3a8a;display:block;margin-bottom:5px;">🤖 AI Ekspert xulosasi</strong>
+                <div style="font-size:13.5px;line-height:1.6;color:#1e3a8a;">{{ t.feedback }}</div>
+              </div>
+            {% endif %}
+
+            <!-- INTERAKTIV XATOLAR RO'YXATI -->
+            {% if t.mistakes %}
+              <div class="wr-card">
+                <strong style="font-size:14px;color:#b91c1c;display:block;margin-bottom:10px;">
+                  🔴 Topilgan xatolar ({{ t.mistakes|length }} ta) — bosib inshodan ko‘ring:
+                </strong>
+                {% for m in t.mistakes %}
+                  <div class="wr-mistake-card" data-focus-wr-err="{{ m.err_key }}" data-focus-task="{{ t.task_idx }}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <div>
+                        <span class="wr-err-num">{{ m.idx }}</span>
+                        <span style="color:#b91c1c;text-decoration:line-through;font-weight:700;">{{ m.phrase }}</span>
+                        {% if m.correction %}
+                          <span style="margin:0 6px;color:#64748b;">→</span>
+                          <span style="color:#15803d;font-weight:800;">{{ m.correction }}</span>
+                        {% endif %}
+                      </div>
+                      <span style="font-size:11px;font-weight:700;color:#b91c1c;">🔍 Inshodan ko‘rish</span>
+                    </div>
+                    {% if m.reason %}
+                      <div style="color:#475569;margin-top:4px;font-size:12.5px;">{{ m.reason }}</div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <!-- KUCHLI IBORALAR -->
+            {% if t.good_phrases %}
+              <div class="wr-card" style="background:#f0fdf4;border-color:#bbf7d0;">
+                <strong style="font-size:13.5px;color:#166534;display:block;margin-bottom:8px;">🟢 Kuchli so‘z va iboralaringiz</strong>
+                {% for g in t.good_phrases %}
+                  <div
+                    style="padding:7px 10px;border-radius:8px;background:#ffffff;border:1px solid #bbf7d0;margin-bottom:6px;font-size:12.5px;cursor:pointer;"
+                    data-focus-wr-good="{{ g.good_key }}"
+                    data-focus-task="{{ t.task_idx }}"
+                  >
+                    <strong style="color:#15803d;">«{{ g.phrase }}»</strong>
+                    {% if g.reason %} — <span style="color:#475569;">{{ g.reason }}</span>{% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <!-- KUCHLI TOMONLAR & TAVSIYALAR -->
+            {% if t.strengths %}
+              <div class="wr-card" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
+                <strong style="font-size:13.5px;">✓ Kuchli tomonlar</strong>
+                <ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.55;">
+                  {% for s in t.strengths %}<li>{{ s }}</li>{% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if t.improvements %}
+              <div class="wr-card" style="background:#fffbeb;border-color:#fde68a;color:#92400e;">
+                <strong style="font-size:13.5px;">★ Keyingi safar yaxshilash uchun</strong>
+                <ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.55;">
+                  {% for imp in t.improvements %}<li>{{ imp }}</li>{% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <!-- PASTKI NAV -->
+  <footer class="exam-fs-footer">
+    <div style="display:flex;gap:8px;">
+      {% if writing_tasks|length > 1 %}
+        <button type="button" class="btn btn-outline btn-sm" id="prev-part-btn" disabled>← Oldingi Task</button>
+        <button type="button" class="btn btn-outline btn-sm" id="next-part-btn">Keyingi Task →</button>
+      {% endif %}
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'exams:results' %}">Natijalarga qaytish</a>
+  </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.body.classList.add('exam-fs-body');
+
+// Fullscreen
+var fsBtn = document.getElementById('fullscreen-toggle-btn');
+if (fsBtn) {
+  fsBtn.addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange', function () {
+    fsBtn.textContent = document.fullscreenElement ? '⛶ Oddiy oyna' : '⛶ To‘liq ekran';
+  });
+}
+
+// Font size
+var currentFontSize = 16;
+function applyFont() {
+  document.querySelectorAll('.wr-essay-sheet, .wr-model-sheet').forEach(function (el) {
+    el.style.fontSize = currentFontSize + 'px';
+  });
+}
+var decBtn = document.getElementById('font-dec-btn');
+var incBtn = document.getElementById('font-inc-btn');
+if (decBtn) decBtn.addEventListener('click', function () { currentFontSize = Math.max(13, currentFontSize - 1); applyFont(); });
+if (incBtn) incBtn.addEventListener('click', function () { currentFontSize = Math.min(22, currentFontSize + 1); applyFont(); });
+
+// Task tabs
+var panels = Array.prototype.slice.call(document.querySelectorAll('[data-part-panel]'));
+var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-part-idx]'));
+var prevBtn = document.getElementById('prev-part-btn');
+var nextBtn = document.getElementById('next-part-btn');
+var activeIdx = 0;
+
+function showPart(idx) {
+  if (!panels.length) return;
+  activeIdx = Math.max(0, Math.min(panels.length - 1, idx));
+  panels.forEach(function (p, i) { p.classList.toggle('active', i === activeIdx); });
+  tabs.forEach(function (t, i) { t.classList.toggle('active', i === activeIdx); });
+  if (prevBtn) prevBtn.disabled = (activeIdx === 0);
+  if (nextBtn) nextBtn.disabled = (activeIdx === panels.length - 1);
+}
+tabs.forEach(function (t) { t.addEventListener('click', function () { showPart(parseInt(t.dataset.partIdx, 10) || 0); }); });
+if (prevBtn) prevBtn.addEventListener('click', function () { showPart(activeIdx - 1); });
+if (nextBtn) nextBtn.addEventListener('click', function () { showPart(activeIdx + 1); });
+
+// Chap oynadagi 3 ko'rinish: Insho / Tuzatilgan / Model Answer
+function switchWrTab(taskIdx, tabName) {
+  document.querySelectorAll('[data-wr-task="' + taskIdx + '"]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.wrTab === tabName);
+  });
+  document.querySelectorAll('[data-wr-panel-task="' + taskIdx + '"]').forEach(function (p) {
+    p.classList.toggle('active', p.dataset.wrPanel === tabName);
+  });
+}
+
+document.querySelectorAll('[data-wr-tab]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    switchWrTab(btn.dataset.wrTask, btn.dataset.wrTab);
+  });
+});
+
+// Xato kartasini bosganda chap oynadagi inshoda fokus va scroll
+document.querySelectorAll('[data-focus-wr-err]').forEach(function (card) {
+  card.addEventListener('click', function () {
+    var key = card.dataset.focusWrErr;
+    var tIdx = card.dataset.focusTask;
+    switchWrTab(tIdx, 'essay');
+    document.querySelectorAll('.wr-mistake-card.is-active').forEach(function (c) { c.classList.remove('is-active'); });
+    document.querySelectorAll('.ai-hl-error.is-focused, .ai-hl-good.is-focused').forEach(function (m) { m.classList.remove('is-focused'); });
+    card.classList.add('is-active');
+    var mark = document.querySelector('[data-wr-err="' + key + '"]');
+    if (mark) {
+      mark.classList.add('is-focused');
+      mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+});
+
+// Kuchli iborani bosganda inshoda fokus
+document.querySelectorAll('[data-focus-wr-good]').forEach(function (card) {
+  card.addEventListener('click', function () {
+    var key = card.dataset.focusWrGood;
+    var tIdx = card.dataset.focusTask;
+    switchWrTab(tIdx, 'essay');
+    document.querySelectorAll('.ai-hl-error.is-focused, .ai-hl-good.is-focused').forEach(function (m) { m.classList.remove('is-focused'); });
+    var mark = document.querySelector('[data-wr-good="' + key + '"]');
+    if (mark) {
+      mark.classList.add('is-focused');
+      mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+});
+</script>
+{% endblock %}

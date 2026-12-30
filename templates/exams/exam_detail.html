@@ -1,0 +1,31 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">{{ exam.title }}</h3>
+      <p class="card-subtitle">{{ exam.get_exam_family_display }} • {{ exam.language }}{% if exam.level_code %} • {{ exam.level_code }}{% endif %}</p>
+    </div>
+    {% if exam.coin_price > 0 %}
+      <span class="badge" style="background:rgba(251,191,36,0.18);color:#92400e;border:1px solid rgba(245,158,11,0.45);font-weight:800;">🪙 {{ exam.coin_price }} tanga</span>
+    {% else %}
+      <span class="badge badge-lime">Bepul</span>
+    {% endif %}
+  </div>
+  {% if exam.description %}<p style="margin-bottom:16px;">{{ exam.description }}</p>{% endif %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="btn btn-primary" href="{% url 'exams:start' exam.slug %}">Boshlash</a>
+    {% if exam.exam_family and exam.exam_family != 'other' %}
+      <a class="btn btn-outline" href="{% url 'exams:library' exam.exam_family %}">Orqaga</a>
+    {% else %}
+      <a class="btn btn-outline" href="{% url 'exams:hub' %}">Orqaga</a>
+    {% endif %}
+  </div>
+  {% if last_attempt %}
+    <p style="margin-top:16px;color:var(--text-muted);">Oxirgi urinish: {{ last_attempt.submitted_at|date:"Y-m-d H:i" }} ({{ last_attempt.score_pct|default:"-" }}%)</p>
+  {% endif %}
+</div>
+{% endblock %}

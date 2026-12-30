@@ -1,0 +1,95 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<!-- 1. TARIF REJALARINI TAHRIRLASH -->
+<section style="margin-bottom:18px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+    <h3 style="margin:0;font-size:16px;font-weight:800;">Tarif rejalari</h3>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span class="ap-badge green">💰 Jami tushum: {{ total_revenue }} so‘m</span>
+      <a href="{% url 'admin_panel:orders_export_csv' %}" class="ap-btn ap-btn-outline ap-btn-sm">📥 Buyurtmalar CSV</a>
+    </div>
+  </div>
+  <div class="ap-grid-3">
+    {% for pkg in packages %}
+      <article class="ap-card" style="margin:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <strong style="font-size:15.5px;">{{ pkg.name }}</strong>
+          {% if pkg.badge %}
+            <span class="ap-badge amber">{{ pkg.badge }}</span>
+          {% else %}
+            <span class="ap-badge gray">{{ pkg.code }}</span>
+          {% endif %}
+        </div>
+        <div style="font-size:24px;font-weight:800;color:#059669;margin-bottom:6px;">
+          🪙 {{ pkg.coins_formatted }} <span style="font-size:13px;font-weight:600;color:#64748B;">tanga</span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:10px;border-top:1px solid #F1F5F9;">
+          <strong style="font-size:15px;">{{ pkg.price_formatted }} so‘m</strong>
+          <span style="font-size:12px;color:#64748B;">1 tanga ≈ {{ pkg.uzs_per_coin }} so‘m</span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 2. BUYURTMALAR RO'YXATI -->
+<section class="ap-card">
+  <div class="ap-toolbar">
+    <h3 style="margin:0;font-size:15.5px;font-weight:800;">💳 To‘lov buyurtmalari</h3>
+    <div class="ap-pills">
+      <a href="{% url 'admin_panel:payments' %}?status=all" class="ap-pill {% if status_filter == 'all' %}active{% endif %}">Barchasi</a>
+      <a href="{% url 'admin_panel:payments' %}?status=paid" class="ap-pill {% if status_filter == 'paid' %}active{% endif %}">To‘langan</a>
+      <a href="{% url 'admin_panel:payments' %}?status=pending" class="ap-pill {% if status_filter == 'pending' %}active{% endif %}">Kutilmoqda</a>
+      <a href="{% url 'admin_panel:payments' %}?status=cancelled" class="ap-pill {% if status_filter == 'cancelled' %}active{% endif %}">Bekor qilingan</a>
+    </div>
+  </div>
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr><th>Foydalanuvchi</th><th>Tarif</th><th>Tangalar</th><th>Summa</th><th>Tizim</th><th>Holat</th><th>Sana</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td><strong>{{ o.user.full_name|default:o.user.username }}</strong></td>
+            <td>{{ o.package.name }}</td>
+            <td><strong>🪙 {{ o.coins_formatted }}</strong></td>
+            <td>{{ o.price_formatted }} so‘m</td>
+            <td>{{ o.get_provider_display|default:"—" }}</td>
+            <td><span class="ap-badge {% if o.status == 'paid' %}green{% elif o.status == 'pending' %}amber{% else %}red{% endif %}">{{ o.get_status_display }}</span></td>
+            <td style="font-size:12px;color:#64748b;">{{ o.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px;">Buyurtmalar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. TANGALAR LEDGER TARIXI -->
+<section class="ap-card">
+  <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:800;">📒 Oxirgi 30 ta tanga amaliyoti (Ledger)</h3>
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr><th>Foydalanuvchi</th><th>Turi</th><th>Miqdor</th><th>Qoldiq</th><th>Izoh</th><th>Sana</th></tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td><strong>{{ tx.user.full_name|default:tx.user.username }}</strong></td>
+            <td><span class="ap-badge {% if tx.kind == 'purchase' %}green{% elif tx.kind == 'bonus' %}amber{% elif tx.kind == 'spend' %}red{% else %}blue{% endif %}">{{ tx.get_kind_display }}</span></td>
+            <td><strong style="color:{% if tx.amount >= 0 %}#059669{% else %}#dc2626{% endif %};">{% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }} 🪙</strong></td>
+            <td>{{ tx.balance_after }} 🪙</td>
+            <td style="font-size:12.5px;">{{ tx.description }}</td>
+            <td style="font-size:12px;color:#64748b;">{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">Amaliyotlar yo‘q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

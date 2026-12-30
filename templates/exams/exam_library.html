@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ meta.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/exams.css' %}?v=3">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<!-- 1. SARLAVHA + ORQAGA -->
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--space-4);">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <a href="{% url 'exams:hub' %}" class="btn btn-outline btn-sm">← Imtihonlar</a>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="lib-flag-chip"><strong>{{ meta.code }}</strong></span>
+      <h1 style="font-size:var(--text-lg);font-weight:800;margin:0;">{{ meta.title }}</h1>
+    </div>
+  </div>
+  <span class="badge badge-dark">{{ meta.language_label }}</span>
+</div>
+
+<!-- 2. SKILL TABLARI -->
+<section class="practice-tabs-bar" style="margin-bottom:var(--space-4);">
+  {% for t in skill_tabs %}
+    <a
+      href="{% url 'exams:library' family_key %}?skill={{ t.id }}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}"
+      class="practice-tab-btn {% if skill_tab == t.id %}active{% endif %}"
+      style="text-decoration:none;"
+    >
+      <span>{{ t.icon }}</span>
+      <span>{{ t.label }}</span>
+      <span class="practice-tab-count">{{ t.count }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+<!-- 3. QIDIRUV -->
+<form method="get" action="{% url 'exams:library' family_key %}" class="practice-toolbar" style="margin-bottom:var(--space-4);">
+  <input type="hidden" name="skill" value="{{ skill_tab }}">
+  <div class="practice-search-wrap" style="flex:1;">
+    <input
+      type="text"
+      name="q"
+      placeholder="Test nomi yoki mavzusini izlash..."
+      value="{{ search_q }}"
+    >
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm">Qidirish</button>
+  {% if search_q %}
+    <a href="{% url 'exams:library' family_key %}?skill={{ skill_tab }}" class="btn btn-outline btn-sm">Tozalash</a>
+  {% endif %}
+</form>
+
+<div style="font-size:var(--text-xs);font-weight:700;color:var(--text-secondary);margin-bottom:12px;">
+  {{ cards|length }} ta test mavjud
+</div>
+
+<!-- 4. AMALIY TESTLAR KARTALARI -->
+<section class="practice-tests-grid">
+  {% for c in cards %}
+    <a href="{% url 'exams:detail' c.exam.slug %}" class="practice-card" style="text-decoration:none;color:inherit;">
+      <div class="practice-card-cover">
+        <img src="{{ c.cover_img }}" alt="{{ c.exam.title }}" loading="lazy" class="practice-cover-img">
+        {% if c.latest and c.latest.score_pct != None %}
+          <span class="practice-score-badge">
+            <span>{{ c.latest.score_pct }}%</span>
+            {% if c.latest.overall_label %}<span class="practice-lvl-pill">{{ c.latest.overall_label }}</span>{% endif %}
+          </span>
+        {% elif c.exam.coin_price > 0 %}
+          <span class="badge" style="position:absolute;top:10px;right:10px;font-size:11px;background:rgba(15,23,42,0.82);color:#fde68a;border:1px solid rgba(251,191,36,0.5);backdrop-filter:blur(6px);">🪙 {{ c.exam.coin_price }} tanga</span>
+        {% else %}
+          <span class="badge badge-lime" style="position:absolute;top:10px;right:10px;font-size:10px;">Bepul</span>
+        {% endif %}
+      </div>
+
+      <div class="practice-card-footer">
+        <strong class="practice-card-title">{{ c.exam.title }}</strong>
+        <div style="font-size:11px;color:var(--text-muted);margin:4px 0;">
+          {% if c.questions_count %}{{ c.questions_count }} savol{% endif %}
+          {% if c.exam.duration_minutes %} • {{ c.exam.duration_minutes }} daq{% endif %}
+        </div>
+        <span class="practice-card-status">
+          {% if c.done_count > 0 %}{{ c.done_count }}× ishlangan →{% else %}Boshlash →{% endif %}
+        </span>
+      </div>
+    </a>
+  {% empty %}
+    <div class="card" style="grid-column:1 / -1;text-align:center;padding:36px;color:var(--text-secondary);">
+      Bu bo‘limda hozircha testlar topilmadi.
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

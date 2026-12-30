@@ -1,0 +1,29 @@
+﻿<!-- MOBIL PASTKI NAVIGATSIYA PANELI -->
+<nav class="mobile-bottom-bar" id="mobile-bottom-bar" aria-label="Mobil navigatsiya">
+  {% with current=request.resolver_match.url_name|default:"" %}
+    <a href="{% url 'home' %}" class="mobile-tab-btn {% if current == 'home' or current == 'dashboard' %}active{% endif %}">
+      <span class="mobile-tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </span>
+      <span class="mobile-tab-label">Dashboard</span>
+    </a>
+    <a href="{% url 'exams:hub' %}" class="mobile-tab-btn {% if current == 'hub' or current == 'detail' or current == 'start' or current == 'attempt' or current == 'attempt_result' %}active{% endif %}">
+      <span class="mobile-tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>
+      </span>
+      <span class="mobile-tab-label">Imtihonlar</span>
+    </a>
+    <a href="{% url 'exams:results' %}" class="mobile-tab-btn {% if current == 'results' %}active{% endif %}">
+      <span class="mobile-tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-5 3 3 5-7"/></svg>
+      </span>
+      <span class="mobile-tab-label">Natijalar</span>
+    </a>
+    <a href="{% if request.user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="mobile-tab-btn {% if current == 'profile' or current == 'profile_edit' or current == 'password_change' or current == 'login' or current == 'register' %}active{% endif %}">
+      <span class="mobile-tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
+      <span class="mobile-tab-label">Hisob</span>
+    </a>
+  {% endwith %}
+</nav>

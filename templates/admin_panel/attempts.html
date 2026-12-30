@@ -1,0 +1,50 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<section class="ap-card">
+  <div class="ap-toolbar">
+    <div class="ap-pills">
+      <a href="{% url 'admin_panel:attempts' %}?status=all&q={{ q }}" class="ap-pill {% if status_filter == 'all' %}active{% endif %}">Barchasi</a>
+      <a href="{% url 'admin_panel:attempts' %}?status=evaluated&q={{ q }}" class="ap-pill {% if status_filter == 'evaluated' %}active{% endif %}">Baholangan</a>
+      <a href="{% url 'admin_panel:attempts' %}?status=submitted&q={{ q }}" class="ap-pill {% if status_filter == 'submitted' %}active{% endif %}">Topshirilgan</a>
+      <a href="{% url 'admin_panel:attempts' %}?status=in_progress&q={{ q }}" class="ap-pill {% if status_filter == 'in_progress' %}active{% endif %}">Jarayonda</a>
+    </div>
+    <form method="get" style="display:flex;gap:6px;align-items:center;margin:0;">
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="O‘quvchi yoki test nomi..." class="ap-input" style="min-width:210px;">
+      <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">Qidirish</button>
+      {% if q %}<a href="{% url 'admin_panel:attempts' %}?status={{ status_filter }}" class="ap-btn ap-btn-outline ap-btn-sm">Tozalash</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Daraja</th><th>Holat</th><th>Sana</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+          <tr>
+            <td>
+              <div class="ap-user-cell">
+                <span class="ap-avatar" style="background:{{ a.user.avatar_color|default:'#059669' }};">{{ a.user.avatar_text|default:a.user.username|slice:":2"|upper }}</span>
+                <div>
+                  <strong>{{ a.user.full_name|default:a.user.username }}</strong>
+                  <div style="font-size:11.5px;color:#64748B;">@{{ a.user.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ a.exam_title_snapshot }}</td>
+            <td>{% if a.score_pct != None %}<strong>{{ a.score_pct }}%</strong>{% else %}—{% endif %}</td>
+            <td>{% if a.overall_label %}<span class="ap-badge green">{{ a.overall_label }}</span>{% else %}—{% endif %}</td>
+            <td><span class="ap-badge {% if a.status == 'evaluated' %}green{% elif a.status == 'submitted' %}blue{% else %}amber{% endif %}">{{ a.get_status_display }}</span></td>
+            <td style="font-size:12px;color:#64748B;">{{ a.submitted_at|default:a.started_at|date:"Y-m-d H:i" }}</td>
+            <td><a href="{% url 'admin_panel:attempt_detail' a.id %}" class="ap-btn ap-btn-outline ap-btn-sm">Ko‘rish →</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" style="text-align:center;color:#64748B;padding:24px;">Urinishlar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

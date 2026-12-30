@@ -1,0 +1,87 @@
+﻿{% extends "base.html" %}
+{% block title %}Natijalarim{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .results-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-header" style="flex-wrap:wrap;gap:12px;">
+    <div>
+      <h3 class="card-title">Natijalarim</h3>
+      <p class="card-subtitle">Imtihonlar bo‘yicha natijalar tarixi va progress grafigi</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'exams:hub' %}">Yangi test topshirish →</a>
+  </div>
+
+  <!-- IMTIHON YO'NALISHI FILTRI -->
+  <div class="results-filters">
+    <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Yo‘nalish:</span>
+    <a class="btn btn-sm {% if family_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=all&skill={{ skill_filter }}">Barchasi</a>
+    <a class="btn btn-sm {% if family_filter == 'cefr' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=cefr&skill={{ skill_filter }}">CEFR</a>
+    <a class="btn btn-sm {% if family_filter == 'ielts' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=ielts&skill={{ skill_filter }}">IELTS</a>
+    <a class="btn btn-sm {% if family_filter == 'goethe' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=goethe&skill={{ skill_filter }}">Goethe</a>
+    <a class="btn btn-sm {% if family_filter == 'topik' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=topik&skill={{ skill_filter }}">TOPIK</a>
+    <a class="btn btn-sm {% if family_filter == 'hsk' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=hsk&skill={{ skill_filter }}">HSK</a>
+    <a class="btn btn-sm {% if family_filter == 'torfl' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family=torfl&skill={{ skill_filter }}">TRKI</a>
+  </div>
+
+  <!-- KO'NIKMA FILTRI -->
+  <div class="results-filters" style="margin-bottom:0;">
+    <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Ko‘nikma:</span>
+    <a class="btn btn-sm {% if skill_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=all">Barchasi</a>
+    <a class="btn btn-sm {% if skill_filter == 'listening' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=listening">🎧 Listening</a>
+    <a class="btn btn-sm {% if skill_filter == 'reading' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=reading">📖 Reading</a>
+    <a class="btn btn-sm {% if skill_filter == 'writing' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=writing">✍️ Writing</a>
+    <a class="btn btn-sm {% if skill_filter == 'speaking' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=speaking">🎤 Speaking</a>
+    <a class="btn btn-sm {% if skill_filter == 'full' %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'exams:results' %}?family={{ family_filter }}&skill=full">🏅 Full Mock</a>
+  </div>
+</div>
+
+<!-- FILTRLANGAN STATISTIKA -->
+<div class="grid-3" style="gap:14px;margin-bottom:16px;">
+  <div class="card stat-card"><div class="stat-label">Topilgan natijalar</div><div class="stat-value">{{ total_count }}</div></div>
+  <div class="card stat-card"><div class="stat-label">O‘rtacha ball</div><div class="stat-value">{% if total_count %}{{ avg_score }}%{% else %}—{% endif %}</div></div>
+  <div class="card stat-card"><div class="stat-label">Eng yuqori ball</div><div class="stat-value">{% if total_count %}{{ best_score }}%{% else %}—{% endif %}</div></div>
+</div>
+
+<div class="card">
+  {% if attempts %}
+    <div class="list-stack">
+      {% for a in attempts %}
+        <a class="list-item" href="{% url 'exams:attempt_result' a.id %}">
+          <div style="min-width:0;flex:1;">
+            <div class="list-item-title">{{ a.exam_title_snapshot }}</div>
+            <div class="list-item-meta">
+              {{ a.submitted_at|date:"Y-m-d H:i"|default:"Jarayonda" }}
+              {% if a.exam %} • {{ a.exam.get_exam_family_display }}{% endif %}
+              {% if a.overall_sub %} • {{ a.overall_sub }}{% endif %}
+              {% if a.skill %} • {{ a.skill|title }}{% endif %}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            {% if a.score_pct != None %}
+              <span style="font-size:12px;color:var(--text-muted);font-weight:700;">{{ a.score_pct }}%</span>
+            {% endif %}
+            <span class="badge {% if a.score_pct and a.score_pct >= 65 %}badge-lime{% else %}badge-primary{% endif %}">
+              {% if a.overall_label %}{{ a.overall_label }}{% elif a.score_pct != None %}{{ a.score_pct }}%{% else %}Jarayonda{% endif %}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--text-muted);margin:0;">Bu filtr bo‘yicha natijalar topilmadi.</p>
+  {% endif %}
+</div>
+{% endblock %}

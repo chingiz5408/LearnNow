@@ -1,0 +1,79 @@
+﻿<!-- YUQORI PANEL (TOPBAR) -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" title="Menyuni ochish">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <button class="icon-btn desktop-collapse-btn" id="collapse-sidebar-btn" type="button" title="Menyuni yig‘ish / ochish">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+
+    <div class="topbar-route-title" id="topbar-route-title">{{ title|default:"Dashboard" }}</div>
+  </div>
+
+  <div class="topbar-right">
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'billing:tariffs' %}" title="Tangalar balansi — Tariflar" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,0.20),rgba(249,115,22,0.14));border:1px solid rgba(245,158,11,0.45);color:#92400e;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;">
+        <span aria-hidden="true">🪙</span>
+        <span>{{ user.coins }}</span>
+      </a>
+    {% endif %}
+
+    <!-- Kunduzgi / Tungi rejim -->
+    <button class="icon-btn" id="theme-toggle-btn" type="button" title="Qorong‘i rejimga o‘tish" aria-label="Tema almashtirish">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+
+    <!-- Bildirishnomalar -->
+    <div class="dropdown-wrap">
+      <button class="icon-btn" id="notif-btn" type="button" title="Bildirishnomalar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        {% if unread_count %}<span class="notification-dot" id="notif-dot"></span>{% endif %}
+      </button>
+      <div class="dropdown-panel" id="notif-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <strong style="font-size:var(--text-sm);">Bildirishnomalar</strong>
+          {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'notifications:read_all' %}" style="margin:0;">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit" style="padding:4px 8px;">O‘qildi</button>
+            </form>
+          {% endif %}
+        </div>
+        <div id="notif-list">
+          {% for n in notifications %}
+            <a href="{% url 'notifications:list' %}" style="display:block;padding:10px 12px;border-radius:var(--radius-sm);background:{% if not n.is_read %}var(--brand-primary-soft){% else %}transparent{% endif %};margin-bottom:6px;text-decoration:none;color:inherit;">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:2px;">
+                <strong style="font-size:var(--text-xs);">{{ n.title }}</strong>
+                <span style="font-size:11px;color:var(--text-muted);">{{ n.created_at|date:"m-d H:i" }}</span>
+              </div>
+              <p style="font-size:var(--text-xs);color:var(--text-secondary);margin:0;">{{ n.message|truncatechars:80 }}</p>
+            </a>
+          {% empty %}
+            <p style="font-size:var(--text-xs);color:var(--text-muted);padding:8px;">Bildirishnomalar yo‘q</p>
+          {% endfor %}
+        </div>
+        <a href="{% url 'notifications:list' %}" class="btn btn-ghost btn-sm" style="margin-top:8px;">Barchasini ko‘rish →</a>
+      </div>
+    </div>
+
+    <!-- Profil -->
+    {% if request.user.is_authenticated %}
+      <a class="topbar-profile-btn" href="{% url 'accounts:profile' %}" title="Hisob">
+        <div class="avatar avatar-coral" id="topbar-user-avatar">{{ user.avatar_text|default:user.username|slice:":2"|upper }}</div>
+        <div class="topbar-profile-meta">
+          <div class="topbar-profile-name" id="topbar-user-name">{{ user.full_name|default:user.username }}</div>
+          <div class="topbar-profile-handle" id="topbar-user-handle">{{ user.handle|default:"" }}</div>
+        </div>
+      </a>
+    {% else %}
+      <a class="topbar-profile-btn" href="{% url 'accounts:login' %}" title="Kirish">
+        <div class="avatar avatar-coral">JA</div>
+        <div class="topbar-profile-meta">
+          <div class="topbar-profile-name">Kirish</div>
+          <div class="topbar-profile-handle">Hisobga kiring</div>
+        </div>
+      </a>
+    {% endif %}
+  </div>
+</header>

@@ -1,0 +1,372 @@
+{% if show_tariff_modal %}
+<style>
+  .tariff-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: tmFadeIn 0.2s ease;
+  }
+  @keyframes tmFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .tariff-modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 980px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 32px 30px 26px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border: 1.5px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 30px 70px rgba(15, 23, 42, 0.28),
+      0 0 36px rgba(16, 185, 129, 0.18),
+      inset 0 2px 1px rgba(255, 255, 255, 0.98);
+    color: #0f172a;
+  }
+  [data-theme="dark"] .tariff-modal-box {
+    background: rgba(15, 23, 42, 0.92);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #f8fafc;
+  }
+  .tariff-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.75);
+    color: #334155;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .tariff-modal-close:hover {
+    background: #ffffff;
+    transform: scale(1.06);
+  }
+  .tariff-modal-head {
+    text-align: center;
+    margin-bottom: 26px;
+    padding-right: 28px;
+  }
+  .tariff-modal-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.16));
+    color: #065f46;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    margin-bottom: 10px;
+  }
+  .tariff-modal-title {
+    margin: 0 0 6px;
+    font-size: 1.65rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .tariff-modal-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: #475569;
+  }
+  [data-theme="dark"] .tariff-modal-sub {
+    color: #94a3b8;
+  }
+  .tm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding-top: 14px;
+  }
+  .tm-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 26px 22px 22px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.80);
+    border: 1.5px solid rgba(226, 232, 240, 0.95);
+    box-shadow:
+      0 14px 30px rgba(15, 23, 42, 0.08),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+  }
+  [data-theme="dark"] .tm-card {
+    background: rgba(30, 41, 59, 0.78);
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+  .tm-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14);
+  }
+  .tm-card.is-starter {
+    border: 2px solid rgba(245, 158, 11, 0.78);
+    box-shadow:
+      0 18px 38px rgba(217, 119, 6, 0.20),
+      0 0 24px rgba(251, 191, 36, 0.22),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+  }
+  .gold-corner-ribbon {
+    position: absolute;
+    top: 24px;
+    right: -44px;
+    width: 174px;
+    padding: 6px 0;
+    text-align: center;
+    transform: rotate(45deg);
+    z-index: 5;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #451a03;
+    background: linear-gradient(110deg, #d97706 0%, #f59e0b 25%, #fef08a 48%, #fbbf24 68%, #d97706 100%);
+    background-size: 240% 100%;
+    animation: goldRibbonShimmer 2.8s linear infinite;
+    box-shadow:
+      0 6px 16px rgba(217, 119, 6, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.80),
+      inset 0 -1px 0 rgba(146, 64, 14, 0.35);
+    border-top: 1px solid rgba(254, 240, 138, 0.85);
+    border-bottom: 1px solid rgba(180, 83, 9, 0.45);
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  .gold-corner-ribbon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.78) 50%, transparent 80%);
+    transform: translateX(-120%);
+    animation: goldRibbonGleam 2.6s ease-in-out infinite;
+  }
+  @keyframes goldRibbonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -40% 0; }
+  }
+  @keyframes goldRibbonGleam {
+    0%, 25% { transform: translateX(-120%); }
+    65%, 100% { transform: translateX(140%); }
+  }
+  .tm-pill-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.14));
+    color: #065f46;
+    border: 1px solid rgba(16, 185, 129, 0.40);
+  }
+  [data-theme="dark"] .tm-pill-badge {
+    color: #6ee7b7;
+  }
+  .tm-name {
+    margin: 4px 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .tm-coins {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tm-coins strong {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #047857;
+    line-height: 1.05;
+  }
+  [data-theme="dark"] .tm-coins strong {
+    color: #6ee7b7;
+  }
+  .tm-coins span {
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .tm-price-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.04);
+    margin-bottom: 12px;
+  }
+  [data-theme="dark"] .tm-price-box {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .tm-price {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .tm-unit {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .tm-desc {
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  [data-theme="dark"] .tm-desc {
+    color: #94a3b8;
+  }
+  .tm-buy-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 140, 66, 0.85);
+    background: linear-gradient(135deg, #FF7A2F 0%, #F95700 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(249, 87, 0, 0.25);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .tm-buy-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+  .tariff-modal-foot {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .tm-skip-btn {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(15, 23, 42, 0.16);
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .tm-skip-btn:hover {
+    background: rgba(15, 23, 42, 0.06);
+  }
+  @media (max-width: 860px) {
+    .tm-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .tariff-modal-box {
+      padding: 24px 18px 20px;
+    }
+  }
+</style>
+
+<div class="tariff-modal-overlay" id="tariff-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+  <div class="tariff-modal-box">
+    <button type="button" class="tariff-modal-close" id="tm-close-x" aria-label="Yopish">&times;</button>
+
+    <div class="tariff-modal-head">
+      {% if just_registered_bonus %}
+        <div class="tariff-modal-kicker">🎉 Xush kelibsiz! Hisobingizga +100 ta bepul tanga qo‘shildi</div>
+      {% else %}
+        <div class="tariff-modal-kicker">🪙 Tangalar va tarif rejalari</div>
+      {% endif %}
+      <h2 class="tariff-modal-title" id="tm-title">O‘zingizga mos tarifni tanlang</h2>
+      <p class="tariff-modal-sub">
+        Tangalar evaziga CEFR va IELTS imtihonlarini topshiring. Xohlasangiz hozir o‘tkazib yuborib, keyinroq sotib olishingiz mumkin.
+      </p>
+    </div>
+
+    <div class="tm-grid">
+      {% for pkg in tariff_packages %}
+        <article class="tm-card {% if pkg.code == 'start' %}is-starter{% endif %}">
+          {% if pkg.code == 'start' %}
+            <span class="gold-corner-ribbon">Eng tejamkor</span>
+          {% endif %}
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;{% if pkg.code == 'start' %}padding-right:52px;{% endif %}">
+              <h3 class="tm-name" style="margin:0;">{{ pkg.name }}</h3>
+              {% if pkg.badge and pkg.code != 'start' %}
+                <span class="tm-pill-badge">{{ pkg.badge }}</span>
+              {% endif %}
+            </div>
+            <div class="tm-coins">
+              <strong>{{ pkg.coins_formatted }}</strong>
+              <span>tanga</span>
+            </div>
+            <div class="tm-price-box">
+              <span class="tm-price">{{ pkg.price_formatted }} so‘m</span>
+              <span class="tm-unit">≈ {{ pkg.uzs_per_coin }} so‘m/tanga</span>
+            </div>
+            <p class="tm-desc">{{ pkg.description }}</p>
+          </div>
+
+          <form method="post" action="{% url 'billing:select_package' pkg.code %}" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="source" value="onboarding">
+            <button type="submit" class="tm-buy-btn">Tanlash • {{ pkg.price_formatted }} so‘m</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="tariff-modal-foot">
+      <span style="font-size:12.5px;color:#64748b;">
+        Joriy balansingiz: <strong>🪙 {{ request.user.coins }} tanga</strong>
+      </span>
+      <button type="button" class="tm-skip-btn" id="tm-skip-btn">Keyinroq sotib olaman (Skip) →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('tariff-welcome-modal');
+  if (!overlay) return;
+  function closeModal() { overlay.remove(); }
+  var closeX = document.getElementById('tm-close-x');
+  var skipBtn = document.getElementById('tm-skip-btn');
+  if (closeX) closeX.addEventListener('click', closeModal);
+  if (skipBtn) skipBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+})();
+</script>
+{% endif %}

@@ -1,0 +1,378 @@
+/* ==========================================================================
+   EDUSPHERE MODERN ADMIN THEME (EMERALD + CARROT-ORANGE + 3D CARDS)
+   ========================================================================== */
+:root {
+  --primary: #065f46;
+  --secondary: #047857;
+  --accent: #f97316;
+  --link-fg: #047857;
+  --link-hover-color: #ea580c;
+  --header-bg: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+  --header-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --breadcrumbs-bg: #0f172a;
+  --button-bg: #f95700;
+  --button-hover-bg: #ea580c;
+  --default-button-bg: #059669;
+  --default-button-hover-bg: #047857;
+}
+
+#header {
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%) !important;
+  padding: 12px 24px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.edu-brand-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none !important;
+}
+
+.edu-brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.edu-brand-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.edu-accent {
+  color: #ff7a2f;
+}
+
+.edu-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
+}
+
+.edu-brand-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+}
+
+/* FULL-WIDTH DASHBOARD OVERRIDE (Django default dashboard.css sets 600px!) */
+.dashboard #content {
+  width: 100% !important;
+  max-width: 1400px !important;
+  box-sizing: border-box;
+  margin: 0 auto !important;
+  padding: 20px 28px 40px !important;
+}
+
+.dashboard #content-main {
+  float: left;
+  width: calc(100% - 310px) !important;
+  box-sizing: border-box;
+}
+
+.dashboard #content-related {
+  float: right;
+  width: 280px !important;
+  margin-right: 0 !important;
+  margin-left: 24px !important;
+}
+
+@media (max-width: 1024px) {
+  .dashboard #content-main,
+  .dashboard #content-related {
+    float: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* KPI GRID */
+.edu-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+  width: 100%;
+}
+
+.edu-kpi-card {
+  background: var(--body-bg, #ffffff);
+  border: 1px solid var(--hairline-color, #e2e8f0);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+  min-width: 0;
+}
+
+.edu-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.11);
+}
+
+.edu-kpi-card.is-gold {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.edu-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.edu-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--body-quiet-color, #64748b);
+  min-width: 0;
+}
+
+.edu-kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.edu-kpi-val {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  color: var(--body-fg, #0f172a);
+  white-space: nowrap;
+}
+
+.edu-kpi-sub {
+  font-size: 12px;
+  color: var(--body-quiet-color, #64748b);
+}
+
+/* RECENT TABLES */
+.edu-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.edu-panel {
+  background: var(--body-bg, #ffffff);
+  border: 1px solid var(--hairline-color, #e2e8f0);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.edu-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.edu-panel-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.edu-panel-head a {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.edu-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.edu-mini-table th,
+.edu-mini-table td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline-color, #e2e8f0);
+  white-space: nowrap;
+}
+
+.edu-mini-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--body-quiet-color, #64748b);
+}
+
+.edu-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.edu-status.st-paid,
+.edu-status.st-evaluated { background: #d1fae5; color: #065f46; }
+.edu-status.st-pending,
+.edu-status.st-in_progress { background: #fef3c7; color: #92400e; }
+.edu-status.st-submitted { background: #dbeafe; color: #1e40af; }
+.edu-status.st-cancelled,
+.edu-status.st-failed { background: #fee2e2; color: #991b1b; }
+
+.edu-empty {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--body-quiet-color, #64748b);
+}
+
+/* QUICKBAR & 7-DAY REVENUE BARS */
+.edu-quickbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.edu-qbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  background: var(--body-bg, #ffffff);
+  color: var(--body-fg, #0f172a) !important;
+  border: 1px solid var(--hairline-color, #cbd5e1);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.edu-qbtn:hover {
+  transform: translateY(-1px);
+  border-color: #059669;
+}
+
+.edu-qbtn.is-gold {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #78350f !important;
+  border-color: #f59e0b;
+}
+
+.edu-qbtn.is-emerald {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff !important;
+  border-color: transparent;
+}
+
+.edu-rev-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 148px;
+  padding-top: 10px;
+}
+
+.edu-rev-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.edu-rev-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--body-fg, #0f172a);
+}
+
+.edu-rev-track {
+  flex: 1;
+  width: 100%;
+  max-width: 42px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.edu-rev-fill {
+  width: 100%;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+}
+
+.edu-rev-col.is-today .edu-rev-fill {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+}
+
+.edu-rev-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--body-quiet-color, #64748b);
+}
+
+/* MODULE CARDS POLISH */
+.module {
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.module caption,
+.module h2 {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  padding: 10px 14px !important;
+  font-weight: 800 !important;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input {
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 1100px) {
+  .edu-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edu-recent-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .edu-kpi-grid { grid-template-columns: 1fr; }
+}

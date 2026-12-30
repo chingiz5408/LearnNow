@@ -1,0 +1,10 @@
+﻿from django.urls import path
+
+from . import views
+
+app_name = 'notifications'
+
+urlpatterns = [
+    path('', views.notifications_list_view, name='list'),
+    path('read-all/', views.notifications_mark_all_read_view, name='read_all'),
+]

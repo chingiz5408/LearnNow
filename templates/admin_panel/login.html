@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin &amp; O‘qituvchi Kirish — LearnNow</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
+  <link rel="stylesheet" href="{% static 'css/panel.css' %}?v=2">
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <main style="width:100%;max-width:400px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow" style="width:48px;height:48px;border-radius:12px;border:1px solid #E2E8F0;margin-bottom:10px;">
+      <h1 style="margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-0.02em;">LearnNow Studio</h1>
+      <p style="margin:0;font-size:13px;color:#64748B;">Admin va O‘qituvchilar boshqaruv paneli</p>
+    </div>
+
+    <section class="ap-card" style="padding:26px;">
+      {% if error %}
+        <div class="ap-msg error" style="margin-bottom:16px;">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="ap-field">
+          <label class="ap-label" for="id_username">Login (username)</label>
+          <input class="ap-input" id="id_username" name="username" type="text" value="{{ username_val }}" style="width:100%;" autofocus required>
+        </div>
+
+        <div class="ap-field">
+          <label class="ap-label" for="id_password">Parol</label>
+          <input class="ap-input" id="id_password" name="password" type="password" style="width:100%;" required>
+        </div>
+
+        <button type="submit" class="ap-btn ap-btn-primary" style="width:100%;padding:10px 14px;margin-top:4px;">
+          Panelga kirish →
+        </button>
+      </form>
+    </section>
+
+    <div style="text-align:center;font-size:12.5px;color:#64748B;margin-top:14px;">
+      <a href="{% url 'home' %}" style="color:#0F172A;font-weight:600;text-decoration:none;">← Asosiy saytga qaytish</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Maqolalar va Ma'ruzalar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/articles.css' %}?v=1">{% endblock %}
+{% block page_scripts %}{% endblock %}
+
+{% block content %}
+<div class="art-wrap">
+  <!-- 1. SARLAVHA -->
+  <section class="card" style="padding:22px 26px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#047857;margin-bottom:4px;">
+          📚 Tillar bo‘yicha o‘qish kutubxonasi
+        </div>
+        <h1 style="margin:0 0 6px;font-size:var(--text-2xl);">Maqolalar va Ma’ruzalar</h1>
+        <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">
+          Til o‘rganish uchun qiziqarli mavzulardagi maqolalarni o‘qing va <strong>istalgan so‘zni belgilab bir zumda tarjima qiling</strong>. Har bir maqolani ochish — <strong>🪙 10 tanga</strong> (bir marta ochilsa doimiy qoladi).
+        </p>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:#065F46;padding:8px 14px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);">
+        {{ articles|length }} ta maqola topildi
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TILLAR BO'YICHA SARALASH -->
+  <section class="card art-lang-bar">
+    {% for lt in language_tabs %}
+      <a href="{% url 'articles:list' %}?lang={{ lt.code }}&topic={{ topic }}&kind={{ kind }}&q={{ q }}"
+         class="art-lang-tab {% if lang == lt.code %}active{% endif %}">
+        <span>{{ lt.flag }}</span>
+        <span>{{ lt.label }}</span>
+        <span class="art-lang-count">{{ lt.count }}</span>
+      </a>
+    {% endfor %}
+  </section>
+
+  <!-- 3. MAVZULAR + QIDIRUV -->
+  <section class="card art-filter-row">
+    <div class="art-topic-pills">
+      <a href="{% url 'articles:list' %}?lang={{ lang }}&topic=all&kind={{ kind }}&q={{ q }}" class="art-topic-pill {% if topic == 'all' %}active{% endif %}">Barcha mavzular</a>
+      {% for t_val, t_label in topics %}
+        <a href="{% url 'articles:list' %}?lang={{ lang }}&topic={{ t_val }}&kind={{ kind }}&q={{ q }}" class="art-topic-pill {% if topic == t_val %}active{% endif %}">{{ t_label }}</a>
+      {% endfor %}
+    </div>
+
+    <form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <input type="hidden" name="topic" value="{{ topic }}">
+      <select name="kind" class="form-input" onchange="this.form.submit()" style="width:auto;padding:7px 10px;font-size:12.5px;">
+        <option value="all" {% if kind == 'all' %}selected{% endif %}>Maqola &amp; Ma’ruza</option>
+        <option value="article" {% if kind == 'article' %}selected{% endif %}>Faqat Maqolalar</option>
+        <option value="lecture" {% if kind == 'lecture' %}selected{% endif %}>Faqat Ma’ruzalar</option>
+      </select>
+      <input type="text" name="q" value="{{ q }}" placeholder="Mavzu yoki kalit so‘z izlash..." class="form-input" style="width:210px;padding:7px 12px;font-size:13px;">
+      <button type="submit" class="btn btn-primary btn-sm">Izlash</button>
+      {% if q %}<a href="{% url 'articles:list' %}?lang={{ lang }}&topic={{ topic }}" class="btn btn-outline btn-sm">Tozalash</a>{% endif %}
+    </form>
+  </section>
+
+  <!-- 4. RASMLI MAQOLALAR KARTALARI -->
+  <section class="art-grid">
+    {% for art in articles %}
+      <a href="{% url 'articles:detail' art.slug %}" class="card art-card">
+        <div class="art-cover">
+          {% if art.cover_image_url %}
+            <img src="{{ art.cover_image_url }}" alt="{{ art.title }}" loading="lazy">
+          {% endif %}
+          <div class="art-cover-badges">
+            <span class="art-pill-dark">{{ art.get_kind_display }} • {{ art.level_code }}</span>
+            {% if art.is_unlocked %}
+              <span class="art-price-badge is-open">✓ Ochilgan</span>
+            {% else %}
+              <span class="art-price-badge">🪙 {{ art.coin_price }} tanga</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="art-body">
+          <div class="art-meta-line">
+            <span>{{ art.get_language_display }}</span>
+            <span>•</span>
+            <span>{{ art.get_topic_display }}</span>
+            <span>•</span>
+            <span>⏱ {{ art.reading_minutes }} daq</span>
+          </div>
+          <h2 class="art-title">{{ art.title }}</h2>
+          <p class="art-excerpt">{{ art.subtitle|default:art.preview_text|truncatechars:125 }}</p>
+          <div class="art-foot">
+            <span>{% if art.is_unlocked %}O‘qishni davom ettirish{% else %}Ochish va o‘qish{% endif %}</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
+    {% empty %}
+      <div class="card" style="grid-column:1 / -1;text-align:center;padding:42px;">
+        <div style="font-size:34px;margin-bottom:8px;">📖</div>
+        <strong style="display:block;font-size:16px;margin-bottom:6px;">Bu filtr bo‘yicha maqolalar topilmadi</strong>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);">Boshqa til yoki mavzuni tanlab ko‘ring.</p>
+        <a href="{% url 'articles:list' %}" class="btn btn-primary btn-sm">Barcha maqolalarni ko‘rish</a>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

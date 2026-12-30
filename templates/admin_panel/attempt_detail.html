@@ -1,0 +1,84 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+  <a href="{% url 'admin_panel:attempts' %}" class="ap-btn ap-btn-outline ap-btn-sm">← Natijalar ro‘yxati</a>
+  <span class="ap-badge {% if attempt.status == 'evaluated' %}green{% elif attempt.status == 'submitted' %}blue{% else %}amber{% endif %}">
+    {{ attempt.get_status_display }}
+  </span>
+</div>
+
+<section class="ap-card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">{{ attempt.exam_title_snapshot }}</h2>
+      <div style="font-size:13px;color:#64748B;">
+        O‘quvchi: <strong style="color:#0F172A;">{{ attempt.user.full_name|default:attempt.user.username }}</strong>
+        (@{{ attempt.user.username }}{% if attempt.user.phone %} • {{ attempt.user.phone }}{% endif %})
+        • {{ attempt.submitted_at|default:attempt.started_at|date:"Y-m-d H:i" }}
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div style="text-align:right;">
+        <div style="font-size:22px;font-weight:900;color:#059669;">
+          {% if attempt.score_pct != None %}{{ attempt.score_pct }}%{% else %}—{% endif %}
+        </div>
+        {% if attempt.overall_label %}
+          <span class="ap-badge green">{{ attempt.overall_label }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ap-card">
+  <h3 style="margin:0 0 14px;font-size:15px;font-weight:700;">Javoblar tafsiloti ({{ answers|length }} ta)</h3>
+
+  {% for ans in answers %}
+    <div class="builder-q-item" style="flex-direction:column;gap:8px;">
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong>Q{{ ans.question.order_no }}.</strong>
+          <span class="ap-badge gray">{{ ans.question.get_q_type_display }}</span>
+          <span style="font-size:12px;color:#64748B;margin-left:4px;">{{ ans.question.section.title }}</span>
+        </div>
+        <div>
+          {% if ans.is_correct == True %}
+            <span class="ap-badge green">✓ To‘g‘ri ({{ ans.score_awarded|default:0 }}/{{ ans.max_score|default:1 }})</span>
+          {% elif ans.is_correct == False %}
+            <span class="ap-badge red">✕ Noto‘g‘ri ({{ ans.score_awarded|default:0 }}/{{ ans.max_score|default:1 }})</span>
+          {% else %}
+            <span class="ap-badge blue">{{ ans.score_awarded|default:0 }} / {{ ans.max_score|default:1 }} ball</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:#334155;">{{ ans.question.prompt|truncatechars:260 }}</div>
+
+      {% if ans.answer_text %}
+        <div style="width:100%;padding:10px 12px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:13px;white-space:pre-line;">
+          <strong style="font-size:11.5px;color:#64748B;display:block;margin-bottom:4px;">O‘quvchi javobi:</strong>
+          {{ ans.answer_text }}
+        </div>
+      {% endif %}
+
+      {% if ans.audio_file %}
+        <audio controls src="{{ ans.audio_file.url }}" style="width:100%;max-width:420px;height:36px;"></audio>
+      {% endif %}
+
+      {% if ans.transcript_text %}
+        <div style="width:100%;padding:9px 12px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12.5px;">
+          <strong>Transkript:</strong> {{ ans.transcript_text }}
+        </div>
+      {% endif %}
+
+      {% if ans.ai_feedback %}
+        <div style="width:100%;padding:10px 12px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:12.5px;color:#065F46;white-space:pre-line;">
+          <strong>🤖 AI tahlili ({{ ans.ai_status }}):</strong><br>{{ ans.ai_feedback }}
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p style="margin:0;color:#64748B;font-size:13px;">Bu urinishda alohida javoblar yozilmagan (yoki Full Mock ota-urinish).</p>
+  {% endfor %}
+</section>
+{% endblock %}
