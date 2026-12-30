@@ -30,7 +30,7 @@
   <!-- 2. TILLAR BO'YICHA SARALASH -->
   <section class="card art-lang-bar">
     {% for lt in language_tabs %}
-      <a href="{% url 'articles:list' %}?lang={{ lt.code }}&topic={{ topic }}&kind={{ kind }}&q={{ q }}"
+      <a href="{% url 'articles:list' %}?lang={{ lt.code }}&topic={{ topic }}&q={{ q }}"
          class="art-lang-tab {% if lang == lt.code %}active{% endif %}">
         <span>{{ lt.label }}</span>
         <span class="art-lang-count">{{ lt.count }}</span>
@@ -41,20 +41,15 @@
   <!-- 3. MAVZULAR + QIDIRUV -->
   <section class="card art-filter-row">
     <div class="art-topic-pills">
-      <a href="{% url 'articles:list' %}?lang={{ lang }}&topic=all&kind={{ kind }}&q={{ q }}" class="art-topic-pill {% if topic == 'all' %}active{% endif %}">Barcha mavzular</a>
+      <a href="{% url 'articles:list' %}?lang={{ lang }}&topic=all&q={{ q }}" class="art-topic-pill {% if topic == 'all' %}active{% endif %}">Barcha mavzular</a>
       {% for t_val, t_label in topics %}
-        <a href="{% url 'articles:list' %}?lang={{ lang }}&topic={{ t_val }}&kind={{ kind }}&q={{ q }}" class="art-topic-pill {% if topic == t_val %}active{% endif %}">{{ t_label }}</a>
+        <a href="{% url 'articles:list' %}?lang={{ lang }}&topic={{ t_val }}&q={{ q }}" class="art-topic-pill {% if topic == t_val %}active{% endif %}">{{ t_label }}</a>
       {% endfor %}
     </div>
 
     <form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;">
       <input type="hidden" name="lang" value="{{ lang }}">
       <input type="hidden" name="topic" value="{{ topic }}">
-      <select name="kind" class="form-input" onchange="this.form.submit()" style="width:auto;padding:7px 10px;font-size:12.5px;">
-        <option value="all" {% if kind == 'all' %}selected{% endif %}>Maqola &amp; Ma’ruza</option>
-        <option value="article" {% if kind == 'article' %}selected{% endif %}>Faqat Maqolalar</option>
-        <option value="lecture" {% if kind == 'lecture' %}selected{% endif %}>Faqat Ma’ruzalar</option>
-      </select>
       <input type="text" name="q" value="{{ q }}" placeholder="Mavzu yoki kalit so‘z izlash..." class="form-input" style="width:210px;padding:7px 12px;font-size:13px;">
       <button type="submit" class="btn btn-primary btn-sm">Izlash</button>
       {% if q %}<a href="{% url 'articles:list' %}?lang={{ lang }}&topic={{ topic }}" class="btn btn-outline btn-sm">Tozalash</a>{% endif %}

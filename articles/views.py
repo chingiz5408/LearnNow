@@ -42,7 +42,6 @@ def article_list_view(request):
     """Tillar va mavzular bo'yicha saralanadigan maqolalar va ma'ruzalar kutubxonasi."""
     lang = (request.GET.get('lang') or 'all').strip().lower()
     topic = (request.GET.get('topic') or 'all').strip().lower()
-    kind = (request.GET.get('kind') or 'all').strip().lower()
     q = (request.GET.get('q') or '').strip()
 
     all_active = Article.objects.filter(is_active=True)
@@ -55,8 +54,6 @@ def article_list_view(request):
         qs = qs.filter(language=lang)
     if topic != 'all':
         qs = qs.filter(topic=topic)
-    if kind in ('article', 'lecture'):
-        qs = qs.filter(kind=kind)
     if q:
         qs = qs.filter(
             Q(title__icontains=q)
@@ -91,7 +88,6 @@ def article_list_view(request):
         'topics': Article.Topic.choices,
         'lang': lang,
         'topic': topic,
-        'kind': kind,
         'q': q,
         'price_label': price_label,
     })
