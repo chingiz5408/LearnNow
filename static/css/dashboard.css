@@ -279,6 +279,34 @@
   gap: 10px;
 }
 
+.dash-hero-unified {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.dash-hero-ring-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  min-width: 210px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+
+@media (max-width: 768px) {
+  .dash-hero-ring-box { width: 100%; }
+}
+
 .dash-ring-wrap {
   position: relative;
   width: 108px;

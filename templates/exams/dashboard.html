@@ -4,7 +4,7 @@
 {% block page_scripts %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=7">
 <style>
   .chart-wrap { position: relative; width: 100%; min-height: 220px; }
   .chart-tooltip {
@@ -61,33 +61,31 @@
     </div>
   </nav>
 
-  <!-- 1-QATOR: SHAXSIY HERO + DOIRAVIY DARAJA KARTASI -->
-  <section class="dash-top-bento">
-    <div class="dash-hero">
-      <div class="dash-hero-text">
-        <span class="dash-hero-kicker" id="dash-greeting">{{ greeting|default:"Xayrli kun" }}</span>
-        <h1>Salom, {% if request.user.is_authenticated %}{{ request.user.full_name|default:request.user.username }}{% else %}Do‘st{% endif %}!</h1>
-        <p>
-          <strong>{{ active_track_meta.title }}</strong> ({{ active_track_meta.scale_label }}) bo‘yicha tayyorgarlik markazingiz.
-          {% if weakest_skill %}
-            Tavsiya: <strong>{{ weakest_skill.label }}</strong> bo‘limini mashq qiling.
-          {% elif attempts_total %}
-            Ushbu yo‘nalishda <strong>{{ attempts_total }} ta</strong> sinov topshirgansiz.
-          {% else %}
-            Birinchi sinov imtihonini boshlab, joriy darajangizni aniqlang.
-          {% endif %}
-        </p>
-        <div class="dash-hero-actions">
-          <a class="btn-lime" href="{% url 'exams:library' active_track %}">{{ active_track_meta.code }} imtihon boshlash →</a>
-          <a class="btn-white-glass" href="{% url 'articles:list' %}?lang={{ active_track_meta.language_code }}">{{ active_track_meta.language_label }} maqolalari</a>
-        </div>
+  <!-- 1-QATOR: BIRLASHTIRILGAN SHAXSIY HERO + DOIRAVIY DARAJA HALQASI -->
+  <section class="dash-hero dash-hero-unified">
+    <div class="dash-hero-text">
+      <span class="dash-hero-kicker" id="dash-greeting">{{ greeting|default:"Xayrli kun" }}</span>
+      <h1>Salom, {% if request.user.is_authenticated %}{{ request.user.full_name|default:request.user.username }}{% else %}Do‘st{% endif %}!</h1>
+      <p>
+        <strong>{{ active_track_meta.title }}</strong> ({{ active_track_meta.scale_label }}) bo‘yicha tayyorgarlik markazingiz.
+        {% if weakest_skill %}
+          Tavsiya: <strong>{{ weakest_skill.label }}</strong> bo‘limini mashq qiling.
+        {% elif attempts_total %}
+          Ushbu yo‘nalishda <strong>{{ attempts_total }} ta</strong> sinov topshirgansiz.
+        {% else %}
+          Birinchi sinov imtihonini boshlab, joriy darajangizni aniqlang.
+        {% endif %}
+      </p>
+      <div class="dash-hero-actions">
+        <a class="btn-lime" href="{% url 'exams:library' active_track %}">{{ active_track_meta.code }} imtihon boshlash →</a>
+        <a class="btn-white-glass" href="{% url 'articles:list' %}?lang={{ active_track_meta.language_code }}">{{ active_track_meta.language_label }} maqolalari</a>
       </div>
     </div>
 
-    <article class="card dash-level-card">
+    <div class="dash-hero-ring-box">
       <div class="dash-ring-wrap">
         <svg class="dash-ring-svg" viewBox="0 0 108 108" aria-hidden="true">
-          <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="9"/>
+          <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="9"/>
           <circle cx="54" cy="54" r="44" fill="none" stroke="#065F46" stroke-width="9"
                   stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="{{ ring_offset }}"/>
         </svg>
@@ -96,13 +94,13 @@
           <span class="dash-ring-sub">{{ active_track_meta.code }}</span>
         </div>
       </div>
-      <div>
-        <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">{{ active_track_meta.code }} joriy daraja</div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;">{{ active_track_meta.code }} joriy daraja</div>
         <div style="font-size:18px;font-weight:900;color:#065F46;margin-top:2px;">
           {% if track_level_label %}{{ track_level_label }}{% else %}Aniqlanmagan{% endif %}
         </div>
       </div>
-    </article>
+    </div>
   </section>
 
   <!-- 2-QATOR: 4 TA IXCHAM KPI BENTO-KARTA (RASMIY SVG IKONKALAR) -->
