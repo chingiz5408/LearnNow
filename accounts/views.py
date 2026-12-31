@@ -263,65 +263,11 @@ def telegram_webhook_view(request):
                 'text': f"✅ Telefon raqamingiz ({phone}) saqlandi! Endi ilovani ochib imtihonlarni boshlashingiz mumkin.",
                 'reply_markup': {
                     'inline_keyboard': [[
-                        {'text': '🚀 EduSphere ilovasini ochish', 'web_app': {'url': webapp_url}}
+                        {'text': '🚀 LearnNow ilovasini ochish', 'web_app': {'url': webapp_url}}
                     ]]
                 },
             })
         return JsonResponse({'ok': True})
-
-
-# ==========================================================================
-# GOOGLE OAUTH 2.0 KIRISH VA RO'YXATDAN O'TISH
-# ==========================================================================
-
-def google_login_view(request):
-    """Foydalanuvchini Google OAuth 2.0 rozilik oynasiga yo'naltiradi."""
-    if not is_google_configured():
-        messages.warning(
-            request,
-            "Google orqali kirish hali sozlanmagan. .env fayliga GOOGLE_CLIENT_ID va GOOGLE_CLIENT_SECRET kiriting.",
-        )
-        return redirect('accounts:login')
-
-    state = secrets.token_urlsafe(32)
-    request.session['google_oauth_state'] = state
-    default_cb = request.build_absolute_uri(reverse('accounts:google_callback'))
-    redirect_uri = get_google_redirect_uri(default_cb)
-    return redirect(build_google_authorize_url(redirect_uri=redirect_uri, state=state))
-
-
-def google_callback_view(request):
-    """Google OAuth 2.0 callback — kodni tekshirib foydalanuvchini tizimga kiritadi."""
-    if request.GET.get('error'):
-        messages.error(request, "Google orqali kirish bekor qilindi.")
-        return redirect('accounts:login')
-
-    expected_state = request.session.pop('google_oauth_state', None)
-    received_state = request.GET.get('state', '')
-    code = request.GET.get('code', '')
-
-    if not expected_state or not received_state or not secrets.compare_digest(expected_state, received_state):
-        messages.error(request, "Xavfsizlik tekshiruvi (state) mos kelmadi. Qayta urinib ko'ring.")
-        return redirect('accounts:login')
-    if not code:
-        messages.error(request, "Google avtorizatsiya kodi topilmadi.")
-        return redirect('accounts:login')
-
-    default_cb = request.build_absolute_uri(reverse('accounts:google_callback'))
-    redirect_uri = get_google_redirect_uri(default_cb)
-
-    try:
-        g_user = exchange_google_code(code=code, redirect_uri=redirect_uri)
-    except GoogleAuthError as exc:
-        messages.error(request, str(exc))
-        return redirect('accounts:login')
-
-    user, created = get_or_create_google_user(g_user)
-    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-    request.session['show_tariff_modal'] = True
-    if created:
-        request.session['just_registered_bonus'] = True
-    return redirect('exams:dashboard')
 
     # 2. /start buyrug'i -> Ilovani ochish tugmasi
     text = str(message.get('text') or '').strip()
