@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LearnNow — Xalqaro Til Imtihonlari va AI Tayyorgarlik Platformasi</title>
   <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
 </head>
 <body>
   <!-- YUQORI SHAFFOF NAVBAR -->
@@ -274,38 +274,66 @@
       </section>
     {% endif %}
 
-    <!-- 6. FINAL CTA -->
-    <section class="ln-final-cta">
-      <div>
-        <h2 style="margin:0 0 6px;font-size:24px;font-weight:900;">Bugunoq birinchi sinov imtihoningizni topshiring</h2>
-        <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.82);">Ro‘yxatdan o‘tish bepul va hisobingizga darhol 🪙 100 ta boshlang‘ich tanga beriladi.</p>
-      </div>
-      <a href="{% url 'accounts:register' %}" class="ln-btn-primary" style="padding:13px 26px;font-size:15px;">Bepul ro‘yxatdan o‘tish →</a>
-    </section>
   </main>
 
-  <!-- KO'K FOOTER -->
-  <div style="padding:0 22px;">
-    <footer class="ln-footer">
-      <div class="ln-footer-top">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow" style="width:34px;height:34px;border-radius:10px;">
-          <div>
-            <div style="font-size:16px;font-weight:900;">LearnNow</div>
-            <div style="font-size:11.5px;color:rgba(191,219,254,0.8);">Xalqaro Til Imtihonlari Platformasi</div>
-          </div>
+  <!-- BUTUN KENGLIKDAGI BIRLASHTIRILGAN RASMIY CTA + FOOTER -->
+  <footer class="ln-footer-full">
+    <div class="ln-container">
+      <!-- Yuqori CTA qatori -->
+      <div class="ln-footer-cta-row">
+        <div>
+          <h2>Bugunoq birinchi sinov imtihoningizni topshiring</h2>
+          <p>Ro‘yxatdan o‘tish bepul — hisobingizga darhol 🪙 100 ta boshlang‘ich tanga beriladi.</p>
         </div>
-        <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;">
-          <a href="{% url 'accounts:login' %}" style="color:#E2E8F0;text-decoration:none;font-weight:600;">Kirish</a>
-          <a href="{% url 'accounts:register' %}" style="color:#E2E8F0;text-decoration:none;font-weight:600;">Ro‘yxatdan o‘tish</a>
-          <a href="https://t.me/learnnow_uz" target="_blank" rel="noopener" style="color:#93C5FD;text-decoration:none;font-weight:600;">@learnnow_uz</a>
+        <a href="{% url 'accounts:register' %}" class="ln-btn-primary" style="padding:13px 26px;font-size:15px;">Bepul ro‘yxatdan o‘tish →</a>
+      </div>
+
+      <!-- Asosiy 4 ustunli rasmiy footer -->
+      <div class="ln-footer-cols">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img src="{% static 'assets/logo.jpg' %}" alt="LearnNow" style="width:36px;height:36px;border-radius:10px;">
+            <div>
+              <div style="font-size:17px;font-weight:900;color:#FFFFFF;">LearnNow</div>
+              <div style="font-size:11.5px;color:rgba(191,219,254,0.80);">Xalqaro Til Imtihonlari Platformasi</div>
+            </div>
+          </div>
+          <p style="margin:0;font-size:13px;color:rgba(226,232,240,0.80);line-height:1.6;max-width:300px;">
+            IELTS, CEFR, Goethe, TOPIK, HSK va TRKI imtihonlariga AI baholash, 2 oynali dalilli tahlil va interaktiv maqolalar bilan tayyorlaning.
+          </p>
+        </div>
+
+        <div class="ln-fcol">
+          <h4>Imtihonlar</h4>
+          <a href="#exams">IELTS Academic</a>
+          <a href="#exams">CEFR Multilevel</a>
+          <a href="#exams">Goethe-Zertifikat</a>
+          <a href="#exams">TOPIK I / II • HSK • TRKI</a>
+        </div>
+
+        <div class="ln-fcol">
+          <h4>Platforma</h4>
+          <a href="#features">Imkoniyatlar</a>
+          <a href="#how">Qanday ishlaydi</a>
+          <a href="#pricing">Tarif rejalar</a>
+          <a href="{% url 'accounts:login' %}">Hisobga kirish</a>
+        </div>
+
+        <div class="ln-fcol">
+          <h4>Aloqa</h4>
+          <a href="https://t.me/learnnow_uz" target="_blank" rel="noopener">Telegram: @learnnow_uz</a>
+          <a href="tel:+998712004567">+998 71 200 45 67</a>
+          <span>Toshkent, O‘zbekiston</span>
+          <span>Dush–Shan • 09:00 – 21:00</span>
         </div>
       </div>
+
+      <!-- Eng pastki chiziq -->
       <div class="ln-footer-bottom">
         <span>© 2026 LearnNow. Barcha huquqlar himoyalangan.</span>
         <span>Click • Payme • Uzcard • Humo</span>
       </div>
-    </footer>
-  </div>
+    </div>
+  </footer>
 </body>
 </html>
