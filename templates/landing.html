@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LearnNow — Xalqaro Til Imtihonlari va AI Tayyorgarlik Platformasi</title>
+  <title>LearnNow — Xalqaro Til Imtihonlariga Tayyorgarlik Platformasi</title>
   <link rel="icon" type="image/jpeg" href="{% static 'assets/logo.jpg' %}">
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=3">
 </head>
 <body>
   <!-- YUQORI SHAFFOF NAVBAR -->
@@ -31,19 +31,18 @@
     </header>
   </div>
 
-  <main class="ln-container">
-    <!-- 1. HERO -->
-    <section class="ln-hero">
-      <div class="ln-hero-card">
+  <!-- 1. BUTUN KENGLIKDAGI HERO -->
+  <section class="ln-hero-full">
+    <div class="ln-container">
+      <div class="ln-hero-grid">
         <div>
           <div class="ln-eyebrow">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>6 ta xalqaro imtihon • AI baholash • 🪙 100 tanga sovg‘a</span>
+            <span>6 ta xalqaro imtihon • Real sinov muhiti • 🪙 100 tanga sovg‘a</span>
           </div>
-          <h1>Xalqaro til imtihonlariga <span>AI Ekspert</span> bilan tayyorlaning</h1>
+          <h1>Xalqaro til imtihonlariga <span>tizimli tahlil</span> bilan tayyorlaning</h1>
           <p class="ln-hero-sub">
             IELTS, CEFR, Goethe, TOPIK, HSK va TRKI imtihonlarini haqiqiy to‘liq ekranli muhitda topshiring.
-            Har bir savolning <strong>2 oynali dalilli tahlili</strong>, Writing va Speaking AI tekshiruvi hamda interaktiv maqolalar bilan tezroq natijaga chiqing.
+            Har bir savolning <strong>2 oynali dalilli tahlili</strong>, Writing va Speaking bo‘yicha batafsil tekshiruv hamda interaktiv maqolalar bilan tezroq natijaga chiqing.
           </p>
 
           <div class="ln-hero-cta-row">
@@ -58,37 +57,37 @@
               <span>Google</span>
             </a>
             <a href="{% url 'accounts:telegram_app' %}" class="ln-mini-auth">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               <span>Telegram</span>
             </a>
           </div>
         </div>
 
-        <!-- O'NG TOMON: JONLI PLATFORMA KO'RINISHI -->
+        <!-- O'NG TOMON: JONLI PLATFORMA KO'RINISHI (YAGONA ZUMRAD PALITRADA) -->
         <div class="ln-preview-stack">
           <div class="ln-preview-glass">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
               <div>
-                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#047857;letter-spacing:0.06em;">AI Writing &amp; Full Mock</div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#047857;letter-spacing:0.06em;">Full Mock hisoboti</div>
                 <strong style="font-size:16px;color:#0F172A;">IELTS Academic Tahlili</strong>
               </div>
               <span style="padding:5px 12px;border-radius:999px;background:#065F46;color:#FFFFFF;font-size:12.5px;font-weight:900;">Band 7.5</span>
             </div>
             <div class="ln-bar-row">
-              <div class="ln-bar-top"><span>Listening (Tapescript dalil)</span><span style="color:#2563EB;">Band 8.0</span></div>
-              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:86%;background:#2563EB;"></div></div>
+              <div class="ln-bar-top"><span>Listening (Tapescript dalil)</span><span style="color:#065F46;">Band 8.0</span></div>
+              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:86%;background:#065F46;"></div></div>
             </div>
             <div class="ln-bar-row">
               <div class="ln-bar-top"><span>Reading (2 oynali tahlil)</span><span style="color:#065F46;">Band 7.5</span></div>
               <div class="ln-bar-track"><div class="ln-bar-fill" style="width:80%;background:#065F46;"></div></div>
             </div>
             <div class="ln-bar-row">
-              <div class="ln-bar-top"><span>Writing (4 mezon + Model Answer)</span><span style="color:#D97706;">Band 7.0</span></div>
-              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:74%;background:#D97706;"></div></div>
+              <div class="ln-bar-top"><span>Writing (4 mezon + Model Answer)</span><span style="color:#065F46;">Band 7.0</span></div>
+              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:74%;background:#065F46;"></div></div>
             </div>
             <div class="ln-bar-row">
-              <div class="ln-bar-top"><span>Speaking (Whisper STT + AI)</span><span style="color:#7C3AED;">Band 7.5</span></div>
-              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:78%;background:#7C3AED;"></div></div>
+              <div class="ln-bar-top"><span>Speaking (Transkript va baholash)</span><span style="color:#065F46;">Band 7.5</span></div>
+              <div class="ln-bar-track"><div class="ln-bar-fill" style="width:78%;background:#065F46;"></div></div>
             </div>
           </div>
 
@@ -101,9 +100,12 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- RAQAMLAR -->
-      <div class="ln-stats-strip">
+  <main class="ln-container">
+    <!-- RAQAMLAR -->
+    <div class="ln-stats-strip">
         <div class="ln-card ln-stat-box">
           <div class="ln-stat-num">{{ exams_count }}+</div>
           <div class="ln-stat-lbl">Sinov imtihonlari</div>
@@ -121,7 +123,6 @@
           <div class="ln-stat-lbl">Ro‘yxatdan o‘tish bonusi</div>
         </div>
       </div>
-    </section>
 
     <!-- 2. 6 TA XALQARO IMTIHON -->
     <section class="ln-section" id="exams">
@@ -179,16 +180,16 @@
           <span class="ln-icon-tile">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </span>
-          <h3 style="margin:0;font-size:16px;font-weight:800;">Writing AI Studiyasi</h3>
-          <p style="margin:0;font-size:13.5px;color:#475569;">4 ta rasmiy mezon bo‘yicha ball, insho ichida qizil/yashil xato-iboralar, tuzatilgan variant va B2–C1 / Band 8.0 Model Answer.</p>
+          <h3 style="margin:0;font-size:16px;font-weight:800;">Writing Tahlil Studiyasi</h3>
+          <p style="margin:0;font-size:13.5px;color:#475569;">4 ta rasmiy mezon bo‘yicha ball, insho ichida xato va kuchli iboralar belgilari, tuzatilgan variant hamda B2–C1 / Band 8.0 Model Answer.</p>
         </article>
 
         <article class="ln-card ln-feature-card">
           <span class="ln-icon-tile">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </span>
-          <h3 style="margin:0;font-size:16px;font-weight:800;">Speaking Simulyator + AI</h3>
-          <p style="margin:0;font-size:13.5px;color:#475569;">Doiraviy taymerli real Speaking imtihoni, ovozli savollar, avtomatik transkriptsiya va batafsil nutq tahlili.</p>
+          <h3 style="margin:0;font-size:16px;font-weight:800;">Speaking Simulyator</h3>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Doiraviy taymerli real Speaking imtihoni, ovozli savollar, to‘liq transkript va batafsil nutq tahlili.</p>
         </article>
 
         <article class="ln-card ln-feature-card">
@@ -237,7 +238,7 @@
         <article class="ln-card ln-feature-card">
           <span class="ln-step-num">03 — TAHLIL VA O‘SISH</span>
           <h3 style="margin:0;font-size:16px;font-weight:800;">Xatolarni dalillar bilan tuzating</h3>
-          <p style="margin:0;font-size:13.5px;color:#475569;">AI ekspert xulosasi, passage/audio dalillari va Flashcard lug‘ati yordamida har hafta balingizni oshiring.</p>
+          <p style="margin:0;font-size:13.5px;color:#475569;">Ekspert xulosasi, passage/audio dalillari va Flashcard lug‘ati yordamida har hafta balingizni oshiring.</p>
         </article>
       </div>
     </section>
@@ -248,7 +249,7 @@
         <div class="ln-sec-head">
           <span class="ln-sec-kicker">Shaffof narxlar</span>
           <h2>Faqat foydalanganingiz uchun to‘lang</h2>
-          <p>Reading / Listening / Maqola — <strong>🪙 20 tanga</strong> • Writing / Speaking AI — <strong>🪙 40 tanga</strong> • Full Mock — <strong>🪙 100 tanga</strong>.</p>
+          <p>Reading / Listening / Maqola — <strong>🪙 20 tanga</strong> • Writing / Speaking — <strong>🪙 40 tanga</strong> • Full Mock — <strong>🪙 100 tanga</strong>.</p>
         </div>
 
         <div class="ln-grid-3">
@@ -299,7 +300,7 @@
             </div>
           </div>
           <p style="margin:0;font-size:13px;color:rgba(226,232,240,0.80);line-height:1.6;max-width:300px;">
-            IELTS, CEFR, Goethe, TOPIK, HSK va TRKI imtihonlariga AI baholash, 2 oynali dalilli tahlil va interaktiv maqolalar bilan tayyorlaning.
+            IELTS, CEFR, Goethe, TOPIK, HSK va TRKI imtihonlariga aniq baholash, 2 oynali dalilli tahlil va interaktiv maqolalar bilan tayyorlaning.
           </p>
         </div>
 
