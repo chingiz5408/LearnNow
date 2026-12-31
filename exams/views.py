@@ -160,8 +160,21 @@ TRACK_BY_KEY = {t['key']: t for t in TRACK_META}
 
 
 def dashboard_view(request):
-    """Bosh sahifa / dashboard (Imtihon yo'nalishiga moslashuvchi Bento-Grid)."""
+    """Bosh sahifa: anonim mehmonlar uchun LearnNow Welcome/Landing, kirgan o'quvchilar uchun Bento Dashboard."""
     from articles.models import Article, ArticleUnlock
+    from billing.models import CoinPackage, ensure_default_packages
+
+    if not request.user.is_authenticated:
+        packages = list(CoinPackage.objects.filter(is_active=True).order_by('order', 'price_uzs'))
+        if not packages:
+            packages = ensure_default_packages()
+        return render(request, 'landing.html', {
+            'track_tabs': TRACK_META,
+            'tariff_packages': packages,
+            'exams_count': Exam.objects.filter(is_active=True).count(),
+            'questions_count': Question.objects.count(),
+            'articles_count': Article.objects.filter(is_active=True).count(),
+        })
 
     context = {'page_title': 'Dashboard'}
     today = timezone.localdate()
